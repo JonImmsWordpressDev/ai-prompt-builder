@@ -180,9 +180,10 @@ export function apbExtractTone(brief) {
 
 export function apbExtractLength(brief) {
   const text = String(brief == null ? '' : brief);
-  const counted = /\b(\d{1,3}(?:,\d{3})+|\d{1,5})\s*-?\s*(words?|characters?|chars?)\b/i.exec(text);
+  // Each number may be a range as typed: "500-1000", "800 to 1,200", "500 and 800".
+  const counted = /\b((?:\d{1,3}(?:,\d{3})+|\d{1,5})(?:\s*(?:-|\u2013|to|and)\s*(?:\d{1,3}(?:,\d{3})+|\d{1,5}))?)\s*-?\s*(words?|characters?|chars?)\b/i.exec(text);
   if (counted) return `${counted[1]} ${counted[2].toLowerCase()}`;
-  const unitised = /\b(\d{1,3})\s*-?\s*(pages?|paragraphs?|slides?|minutes?|mins?|seconds?|secs?)\b/i.exec(text);
+  const unitised = /\b(\d{1,3}(?:\s*(?:-|\u2013|to|and)\s*\d{1,3})?)\s*-?\s*(pages?|paragraphs?|slides?|minutes?|mins?|seconds?|secs?)\b/i.exec(text);
   if (unitised) return `${unitised[1]} ${unitised[2].toLowerCase()}`;
   const adjective = /\b(short|brief|long|in-depth|detailed)\b/i.exec(text);
   if (adjective) return adjective[1].toLowerCase();
@@ -194,7 +195,7 @@ const APB_MONTH = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may'
 
 const APB_DEADLINE_RE = new RegExp(
   '\\b(?:by|before|due)\\s+('
-  + '(?:mon|tues|wednes|thurs|fri|satur|sun)day'
+  + '(?:(?:next|this|coming)\\s+)?(?:mon|tues|wednes|thurs|fri|satur|sun)day'
   + '|tomorrow|today|next week|this week'
   + `|\\d{1,2}(?:st|nd|rd|th)?(?:\\s+of)?\\s+${APB_MONTH}\\b`
   + `|${APB_MONTH}\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s+\\d{4})?\\b`

@@ -117,7 +117,19 @@ test('length keeps thousands separators and accepts a hyphen before the unit', (
   assert.equal(apbExtractLength('Write a 60 second elevator pitch'), '60 second');
   assert.equal(apbExtractLength('Write a 90-second video script'), '90 second');
   assert.equal(apbExtractLength('a 15 sec promo'), '15 sec');
-  assert.equal(apbExtractLength('somewhere between 500-800 words'), '800 words');
+  assert.equal(apbExtractLength('somewhere between 500-800 words'), '500-800 words');
+});
+
+test('length keeps both ends of a range', () => {
+  assert.equal(apbExtractLength('Write a 500-1000 word blog post'), '500-1000 word');
+  assert.equal(apbExtractLength('Write an 800 to 1,200 word article'), '800 to 1,200 word');
+  assert.equal(apbExtractLength('Write between 500 and 800 words on composting'), '500 and 800 words');
+  assert.equal(apbExtractLength('A 1,500-2,000 word guide'), '1,500-2,000 word');
+  assert.equal(apbExtractLength('a 500 - 800 word intro'), '500 - 800 word');
+  assert.equal(apbExtractLength('a 2-3 page summary'), '2-3 page');
+  assert.equal(apbExtractLength('5 to 10 slides for the board'), '5 to 10 slides');
+  assert.equal(apbExtractLength('a 1,500 word article'), '1,500 word');
+  assert.equal(apbExtractLength('a 1500-word post'), '1500 word');
 });
 
 test('length accepts single-digit word counts', () => {
@@ -133,6 +145,16 @@ test('deadline matches the accepted date shapes', () => {
   assert.equal(apbExtractDeadline('by 12th of March'), '12th of March');
   assert.equal(apbExtractDeadline('by 2026-09-06'), '2026-09-06');
   assert.equal(apbExtractDeadline('sometime soonish'), '');
+});
+
+test('deadline keeps next, this or coming before a weekday', () => {
+  assert.equal(apbExtractDeadline('Send the email to my team by next Friday'), 'next Friday');
+  assert.equal(apbExtractDeadline('Finish the deck by this Thursday'), 'this Thursday');
+  assert.equal(apbExtractDeadline('Draft the post before next Monday'), 'next Monday');
+  assert.equal(apbExtractDeadline('Due next Tuesday: a launch checklist'), 'next Tuesday');
+  assert.equal(apbExtractDeadline('by coming Wednesday'), 'coming Wednesday');
+  assert.equal(apbExtractDeadline('needed by Friday'), 'Friday');
+  assert.equal(apbExtractDeadline('before next week'), 'next week');
 });
 
 test('deadline matches month-first, abbreviated and numeric dates', () => {
