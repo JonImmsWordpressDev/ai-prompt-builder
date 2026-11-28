@@ -181,7 +181,7 @@ export function apbExtractTone(brief) {
 export function apbExtractLength(brief) {
   const text = String(brief == null ? '' : brief);
   // Each number may be a range as typed: "500-1000", "800 to 1,200", "500 and 800".
-  const counted = /\b((?:\d{1,3}(?:,\d{3})+|\d{2,5})(?:\s*(?:-|\u2013|to|and)\s*(?:\d{1,3}(?:,\d{3})+|\d{2,5}))?)\s*-?\s*(words?|characters?|chars?)\b/i.exec(text);
+  const counted = /\b((?:\d{1,3}(?:,\d{3})+|\d{1,5})(?:\s*(?:-|\u2013|to|and)\s*(?:\d{1,3}(?:,\d{3})+|\d{1,5}))?)\s*-?\s*(words?|characters?|chars?)\b/i.exec(text);
   if (counted) return `${counted[1]} ${counted[2].toLowerCase()}`;
   const unitised = /\b(\d{1,3}(?:\s*(?:-|\u2013|to|and)\s*\d{1,3})?)\s*-?\s*(pages?|paragraphs?|slides?|minutes?|mins?|seconds?|secs?)\b/i.exec(text);
   if (unitised) return `${unitised[1]} ${unitised[2].toLowerCase()}`;

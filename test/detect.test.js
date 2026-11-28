@@ -132,6 +132,12 @@ test('length keeps both ends of a range', () => {
   assert.equal(apbExtractLength('a 1500-word post'), '1500 word');
 });
 
+test('length accepts single-digit word counts', () => {
+  assert.equal(apbExtractLength('Write a 5-word tagline for my bakery'), '5 word');
+  assert.equal(apbExtractLength('Give me a 7 word headline'), '7 word');
+  assert.equal(apbExtractLength('A 6-word story'), '6 word');
+});
+
 test('deadline matches the accepted date shapes', () => {
   assert.equal(apbExtractDeadline('needed by Friday'), 'Friday');
   assert.equal(apbExtractDeadline('due tomorrow'), 'tomorrow');
