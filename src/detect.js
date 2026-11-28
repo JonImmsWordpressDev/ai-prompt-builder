@@ -195,7 +195,7 @@ const APB_MONTH = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may'
 
 const APB_DEADLINE_RE = new RegExp(
   '\\b(?:by|before|due)\\s+('
-  + '(?:mon|tues|wednes|thurs|fri|satur|sun)day'
+  + '(?:(?:next|this|coming)\\s+)?(?:mon|tues|wednes|thurs|fri|satur|sun)day'
   + '|tomorrow|today|next week|this week'
   + `|\\d{1,2}(?:st|nd|rd|th)?(?:\\s+of)?\\s+${APB_MONTH}\\b`
   + `|${APB_MONTH}\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s+\\d{4})?\\b`

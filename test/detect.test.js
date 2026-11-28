@@ -141,6 +141,16 @@ test('deadline matches the accepted date shapes', () => {
   assert.equal(apbExtractDeadline('sometime soonish'), '');
 });
 
+test('deadline keeps next, this or coming before a weekday', () => {
+  assert.equal(apbExtractDeadline('Send the email to my team by next Friday'), 'next Friday');
+  assert.equal(apbExtractDeadline('Finish the deck by this Thursday'), 'this Thursday');
+  assert.equal(apbExtractDeadline('Draft the post before next Monday'), 'next Monday');
+  assert.equal(apbExtractDeadline('Due next Tuesday: a launch checklist'), 'next Tuesday');
+  assert.equal(apbExtractDeadline('by coming Wednesday'), 'coming Wednesday');
+  assert.equal(apbExtractDeadline('needed by Friday'), 'Friday');
+  assert.equal(apbExtractDeadline('before next week'), 'next week');
+});
+
 test('deadline matches month-first, abbreviated and numeric dates', () => {
   assert.equal(apbExtractDeadline('Write a blog post by March 3rd for homeowners'), 'March 3rd');
   assert.equal(apbExtractDeadline('a speech by December 12'), 'December 12');
