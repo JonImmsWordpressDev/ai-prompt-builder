@@ -120,6 +120,12 @@ test('length keeps thousands separators and accepts a hyphen before the unit', (
   assert.equal(apbExtractLength('somewhere between 500-800 words'), '800 words');
 });
 
+test('length accepts single-digit word counts', () => {
+  assert.equal(apbExtractLength('Write a 5-word tagline for my bakery'), '5 word');
+  assert.equal(apbExtractLength('Give me a 7 word headline'), '7 word');
+  assert.equal(apbExtractLength('A 6-word story'), '6 word');
+});
+
 test('deadline matches the accepted date shapes', () => {
   assert.equal(apbExtractDeadline('needed by Friday'), 'Friday');
   assert.equal(apbExtractDeadline('due tomorrow'), 'tomorrow');
