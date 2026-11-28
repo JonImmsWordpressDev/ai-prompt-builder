@@ -117,7 +117,19 @@ test('length keeps thousands separators and accepts a hyphen before the unit', (
   assert.equal(apbExtractLength('Write a 60 second elevator pitch'), '60 second');
   assert.equal(apbExtractLength('Write a 90-second video script'), '90 second');
   assert.equal(apbExtractLength('a 15 sec promo'), '15 sec');
-  assert.equal(apbExtractLength('somewhere between 500-800 words'), '800 words');
+  assert.equal(apbExtractLength('somewhere between 500-800 words'), '500-800 words');
+});
+
+test('length keeps both ends of a range', () => {
+  assert.equal(apbExtractLength('Write a 500-1000 word blog post'), '500-1000 word');
+  assert.equal(apbExtractLength('Write an 800 to 1,200 word article'), '800 to 1,200 word');
+  assert.equal(apbExtractLength('Write between 500 and 800 words on composting'), '500 and 800 words');
+  assert.equal(apbExtractLength('A 1,500-2,000 word guide'), '1,500-2,000 word');
+  assert.equal(apbExtractLength('a 500 - 800 word intro'), '500 - 800 word');
+  assert.equal(apbExtractLength('a 2-3 page summary'), '2-3 page');
+  assert.equal(apbExtractLength('5 to 10 slides for the board'), '5 to 10 slides');
+  assert.equal(apbExtractLength('a 1,500 word article'), '1,500 word');
+  assert.equal(apbExtractLength('a 1500-word post'), '1500 word');
 });
 
 test('deadline matches the accepted date shapes', () => {
