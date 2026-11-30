@@ -134,6 +134,35 @@ test('a nudge answer duplicating an extracted signal renders once', () => {
   assert.equal(out.match(/Length: 500 words/g).length, 1, 'length must not repeat');
 });
 
+test('a chip answer for length or deadline replaces the value read from the brief', () => {
+  const signals = { ...NO_SIGNALS, length: '500 word', deadline: 'Friday' };
+  const both = apbAssemblePrompt('Write a post', 'writing', signals, {
+    constraints: ['Length: about 800 words', 'Deadline: end of the month'],
+  });
+  assert.equal(both.match(/^- Length: /gm).length, 1, 'one length line');
+  assert.equal(both.match(/^- Deadline: /gm).length, 1, 'one deadline line');
+  assert.ok(both.includes('- Length: about 800 words'));
+  assert.ok(both.includes('- Deadline: end of the month'));
+
+  const signalOnly = apbAssemblePrompt('Write a post', 'writing', signals, {});
+  assert.ok(signalOnly.includes('- Length: 500 word\n- Deadline: Friday'));
+
+  const chipOnly = apbAssemblePrompt('Write a post', 'writing', NO_SIGNALS, {
+    constraints: ['Length: about 800 words', 'Deadline: end of the month'],
+  });
+  assert.ok(chipOnly.includes('- Length: about 800 words\n- Deadline: end of the month'));
+});
+
+test('a chip for one single-valued field leaves the other from the brief alone', () => {
+  const signals = { ...NO_SIGNALS, length: '500 word', deadline: 'Friday' };
+  const out = apbAssemblePrompt('Write a post', 'writing', signals, {
+    constraints: ['Length: about 800 words'],
+  });
+  assert.ok(out.includes('- Deadline: Friday'));
+  assert.equal(out.match(/^- Length: /gm).length, 1);
+  assert.ok(out.includes('- Length: about 800 words'));
+});
+
 test('background renders first, before what I need', () => {
   const out = apbAssemblePrompt('Write a post', 'writing', NO_SIGNALS, {
     context: ['I run a small plumbing firm in Leeds'],

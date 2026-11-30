@@ -73,15 +73,23 @@ export function apbAssemblePrompt(brief, kind, signals, contributions) {
       .map((part) => part.trim()).filter(Boolean),
   ).join(', ');
 
+  // Length and deadline are single-valued. When a chip answers one, it is the
+  // user's explicit, visible answer, so it replaces the value read from the
+  // brief instead of sitting next to it as a second, conflicting line.
+  const constraints = apbClean(c.constraints);
+  const chipSays = (prefix) => constraints.some((line) => line.toLowerCase().startsWith(prefix));
+  const length = sig.length && !chipSays('length: ') ? `Length: ${sig.length}` : '';
+  const deadline = sig.deadline && !chipSays('deadline: ') ? `Deadline: ${sig.deadline}` : '';
+
   // Audience, tone and constraints share one list. Each used to get its own
   // heading, which turned a one-line brief into five one-line sections that
   // mostly repeated it.
   const detailLines = apbDedupe([
     audience ? `Audience: ${audience}` : '',
     tone ? `Tone: ${tone}` : '',
-    sig.length ? `Length: ${sig.length}` : '',
-    sig.deadline ? `Deadline: ${sig.deadline}` : '',
-    ...apbClean(c.constraints),
+    length,
+    deadline,
+    ...constraints,
   ].filter(Boolean));
 
   const bodies = {
