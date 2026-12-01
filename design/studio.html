@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup A: Studio</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f7fb;
+  --bg-hero: linear-gradient(180deg, #eef0fb 0%, #f6f7fb 100%);
+  --fg: #141625;
+  --muted: #5c6075;
+  --line: #e1e3ee;
+  --panel: #ffffff;
+  --panel-2: #f9fafe;
+  --accent: #4f46e5;
+  --accent-fg: #ffffff;
+  --accent-soft: #eceafd;
+  --ok: #0f766e;
+  --shadow: 0 1px 2px rgba(20, 22, 37, 0.05), 0 8px 24px rgba(20, 22, 37, 0.06);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e0f17;
+  --bg-hero: linear-gradient(180deg, #171933 0%, #0e0f17 100%);
+  --fg: #eceef8;
+  --muted: #9a9eb8;
+  --line: #262840;
+  --panel: #151726;
+  --panel-2: #1a1c2e;
+  --accent: #8b85ff;
+  --accent-fg: #0e0f17;
+  --accent-soft: #24234a;
+  --ok: #5eead4;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0e0f17;
+    --bg-hero: linear-gradient(180deg, #171933 0%, #0e0f17 100%);
+    --fg: #eceef8;
+    --muted: #9a9eb8;
+    --line: #262840;
+    --panel: #151726;
+    --panel-2: #1a1c2e;
+    --accent: #8b85ff;
+    --accent-fg: #0e0f17;
+    --accent-soft: #24234a;
+    --ok: #5eead4;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.3);
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+button, select, textarea, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  max-width: 76rem; margin: 0 auto; padding: 1rem;
+}
+.brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; letter-spacing: -0.01em; }
+.logo {
+  display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 9px;
+  background: var(--accent); color: var(--accent-fg); font-size: 0.95rem;
+}
+.ver { font-weight: 500; font-size: 0.75rem; color: var(--muted); padding: 0.1rem 0.45rem; border: 1px solid var(--line); border-radius: 999px; }
+.nav-right { display: flex; align-items: center; gap: 0.75rem; color: var(--muted); font-size: 0.875rem; }
+.pill-ok { display: inline-flex; align-items: center; gap: 0.35rem; }
+.pill-ok::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--ok); }
+
+.hero { background: var(--bg-hero); border-bottom: 1px solid var(--line); }
+.hero-inner { max-width: 76rem; margin: 0 auto; padding: 2.5rem 1rem 2rem; }
+.hero h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.15; letter-spacing: -0.025em; margin: 0 0 0.6rem; max-width: 22ch; }
+.hero p { margin: 0; color: var(--muted); max-width: 52ch; font-size: 1.05rem; }
+
+.work {
+  max-width: 76rem; margin: 0 auto; padding: 1.5rem 1rem 3rem;
+  display: grid; gap: 1.25rem; grid-template-columns: 1fr;
+}
+@media (min-width: 900px) { .work { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; } }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); }
+.card-head h2 { margin: 0; font-size: 0.95rem; }
+.step { display: inline-grid; place-items: center; width: 1.4rem; height: 1.4rem; margin-right: 0.5rem; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 0.75rem; font-weight: 700; }
+.card-body { padding: 1.25rem; }
+
+textarea {
+  width: 100%; min-height: 9rem; padding: 0.9rem 1rem; resize: vertical;
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; line-height: 1.55;
+}
+.kind { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.9rem; font-size: 0.875rem; color: var(--muted); flex-wrap: wrap; }
+.kind-badge { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.25rem 0.7rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.kind-badge button { background: none; border: 0; padding: 0; color: inherit; cursor: pointer; text-decoration: underline; font-weight: 500; font-size: 0.8rem; }
+
+.sub { margin: 1.5rem 0 0.6rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip {
+  display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.45rem 0.85rem; border-radius: 10px;
+  background: var(--panel); border: 1px solid var(--line); cursor: pointer; font-size: 0.875rem;
+}
+.chip::before { content: "+"; color: var(--accent); font-weight: 700; }
+.chip:hover { border-color: var(--accent); }
+.chip.done { background: var(--accent-soft); border-color: transparent; }
+.chip.done::before { content: "\2713"; }
+.chip.done b { font-weight: 600; }
+
+.copy { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.55rem 1.1rem; border: 0; border-radius: 10px; background: var(--accent); color: var(--accent-fg); font-weight: 600; cursor: pointer; }
+.copy:hover { filter: brightness(1.07); }
+
+.prompt { padding: 1.25rem 1.5rem 1.5rem; font-size: 0.95rem; }
+.prompt .role { margin: 0 0 1.25rem; padding: 0.8rem 1rem; border-left: 3px solid var(--accent); background: var(--panel-2); border-radius: 0 10px 10px 0; font-weight: 500; }
+.prompt h3 { margin: 1.25rem 0 0.35rem; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+.prompt p { margin: 0; }
+.prompt ul { margin: 0; padding-left: 1.1rem; }
+.prompt li::marker { color: var(--muted); }
+.prompt-foot { display: flex; justify-content: space-between; gap: 1rem; padding: 0.75rem 1.25rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.8rem; flex-wrap: wrap; }
+
+.recent { max-width: 76rem; margin: 0 auto; padding: 0 1rem 4rem; }
+.recent h2 { font-size: 0.95rem; margin: 0 0 0.75rem; }
+.recent-grid { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+.recent-item { text-align: left; padding: 0.9rem 1rem; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+.recent-item:hover { border-color: var(--accent); }
+.recent-item span { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 0.3rem; }
+.linkish { background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 0.85rem; margin-top: 0.9rem; }
+
+.theme-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; background: var(--panel); }
+.theme-switch button { border: 0; background: none; padding: 0.2rem 0.6rem; border-radius: 999px; cursor: pointer; font-size: 0.78rem; color: var(--muted); }
+.theme-switch button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+@media (max-width: 560px) { .nav-right .pill-ok { display: none; } }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="brand"><span class="logo" aria-hidden="true">&#10022;</span> AI Prompt Builder <span class="ver">v0.3.0</span></div>
+  <div class="nav-right">
+    <span class="pill-ok">Runs in your browser, nothing is sent</span>
+    <span class="theme-switch" role="group" aria-label="Mockup theme">
+      <button type="button" data-set="auto">Auto</button><button type="button" data-set="light">Light</button><button type="button" data-set="dark">Dark</button>
+    </span>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <h1>Say what you need. Get a prompt worth pasting.</h1>
+    <p>Type it in your own words. It works out the job, adds the details that matter, and tells the AI to ask before guessing.</p>
+  </div>
+</section>
+
+<main class="work">
+  <section class="card" aria-label="Your brief">
+    <div class="card-head"><h2><span class="step">1</span>What are you trying to do?</h2></div>
+    <div class="card-body">
+      <textarea id="brief" aria-label="What are you trying to do?">Write a blog post about how to choose a plumber. Friendly tone, for homeowners, about 800 words.</textarea>
+      <div class="kind">Looks like:
+        <span class="kind-badge">Writing <button type="button">change</button></span>
+      </div>
+
+      <p class="sub">Make it sharper</p>
+      <div class="chips">
+        <button type="button" class="chip">Some background</button>
+        <button type="button" class="chip">Where it will be published</button>
+        <button type="button" class="chip">Words to avoid</button>
+        <button type="button" class="chip done"><b>Deadline:</b>&nbsp;Friday</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Your prompt">
+    <div class="card-head">
+      <h2><span class="step">2</span>Your prompt</h2>
+      <button type="button" class="copy">Copy prompt</button>
+    </div>
+    <div class="prompt">
+      <p class="role">You are an experienced writer who produces clear, engaging copy that sounds like a person wrote it.</p>
+      <h3>What I need</h3>
+      <p>Write a blog post about how to choose a plumber. Friendly tone, for homeowners, about 800 words.</p>
+      <h3>Details</h3>
+      <ul>
+        <li>Audience: homeowners</li>
+        <li>Tone: friendly</li>
+        <li>Length: 800 words</li>
+        <li>Deadline: Friday</li>
+      </ul>
+      <h3>How to respond</h3>
+      <p>Write the finished piece, ready to use. Use short paragraphs and clear subheadings, and skip filler openings and closings. If something important is missing, ask me before you start. For anything minor, make a sensible assumption and tell me what you assumed.</p>
+    </div>
+    <div class="prompt-foot"><span>Copies as plain text with headings</span><span>142 words</span></div>
+  </section>
+</main>
+
+<section class="recent" aria-label="Recent prompts">
+  <h2>Recent prompts</h2>
+  <div class="recent-grid">
+    <button type="button" class="recent-item">Launch plan for a second coffee shop<span>Plan, 2 days ago</span></button>
+    <button type="button" class="recent-item">Fix the contact form error on my site<span>Code, last week</span></button>
+    <button type="button" class="recent-item">Compare three accounting tools<span>Analysis, last week</span></button>
+  </div>
+  <button type="button" class="linkish">Clear recent prompts</button>
+</section>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var buttons = document.querySelectorAll('[data-set]');
+  function set(mode) {
+    if (mode === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', mode);
+    buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.set === mode)); });
+  }
+  buttons.forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.set); }); });
+  set(new URLSearchParams(location.search).get('theme') || 'auto');
+})();
+</script>
+</body>
+</html>

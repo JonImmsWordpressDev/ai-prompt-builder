@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup C: Workbench</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #eef1f4;
+  --fg: #111827;
+  --muted: #5b6574;
+  --line: #d6dbe2;
+  --panel: #ffffff;
+  --side: #f7f9fb;
+  --accent: #0e7c66;
+  --accent-fg: #ffffff;
+  --accent-soft: #dcf2ec;
+  --code: #f3f5f8;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0d10;
+  --fg: #e5e9ef;
+  --muted: #8b95a3;
+  --line: #22272e;
+  --panel: #12151a;
+  --side: #0f1216;
+  --accent: #34d3a6;
+  --accent-fg: #06110d;
+  --accent-soft: #10302a;
+  --code: #171b21;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0b0d10;
+    --fg: #e5e9ef;
+    --muted: #8b95a3;
+    --line: #22272e;
+    --panel: #12151a;
+    --side: #0f1216;
+    --accent: #34d3a6;
+    --accent-fg: #06110d;
+    --accent-soft: #10302a;
+    --code: #171b21;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+button, select, textarea, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.bar {
+  display: flex; align-items: center; gap: 0.75rem; height: 3rem; padding: 0 1rem;
+  background: var(--panel); border-bottom: 1px solid var(--line);
+}
+.bar .title { font-weight: 700; }
+.bar .tag { font-size: 0.75rem; color: var(--muted); }
+.bar .spacer { flex: 1; }
+.bar .status { font-size: 0.75rem; color: var(--muted); }
+.kbd { display: inline-block; padding: 0 0.35rem; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; font-size: 0.72rem; background: var(--side); }
+
+.layout { display: grid; grid-template-columns: 1fr; min-height: calc(100vh - 3rem); }
+@media (min-width: 960px) { .layout { grid-template-columns: 17rem minmax(0, 1fr) minmax(0, 1fr); } }
+
+.side { background: var(--side); border-right: 1px solid var(--line); padding: 1rem; display: flex; flex-direction: column; gap: 1.25rem; }
+.side h2 { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 0.5rem; font-weight: 700; }
+.kinds { display: grid; gap: 2px; }
+.kinds button { display: flex; justify-content: space-between; align-items: center; text-align: left; padding: 0.4rem 0.6rem; border: 0; border-radius: 6px; background: none; cursor: pointer; }
+.kinds button:hover { background: var(--panel); }
+.kinds button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.kinds small { font-size: 0.7rem; color: var(--muted); font-weight: 500; }
+.fields { display: grid; gap: 0.4rem; }
+.field { display: grid; gap: 0.2rem; }
+.field label { font-size: 0.75rem; color: var(--muted); }
+.field input { padding: 0.35rem 0.5rem; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+.field.filled input { border-color: var(--accent); }
+.history { display: grid; gap: 2px; }
+.history button { text-align: left; padding: 0.35rem 0.6rem; border: 0; border-radius: 6px; background: none; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.history button:hover { background: var(--panel); }
+.history .clear { color: var(--muted); font-size: 0.75rem; text-decoration: underline; }
+
+.pane { display: flex; flex-direction: column; min-width: 0; border-right: 1px solid var(--line); background: var(--panel); }
+.pane-head { display: flex; align-items: center; gap: 0.5rem; height: 2.5rem; padding: 0 1rem; border-bottom: 1px solid var(--line); font-weight: 600; font-size: 0.8rem; }
+.pane-head .spacer { flex: 1; }
+.pane-head .hint { color: var(--muted); font-weight: 400; }
+textarea { flex: 1; min-height: 14rem; width: 100%; padding: 1rem; border: 0; resize: none; background: var(--panel); font-size: 0.95rem; line-height: 1.6; }
+textarea:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+.signals { display: flex; flex-wrap: wrap; gap: 0.35rem; padding: 0.75rem 1rem; border-top: 1px solid var(--line); }
+.signal { padding: 0.15rem 0.5rem; border-radius: 4px; background: var(--code); font-size: 0.75rem; }
+.signal b { color: var(--accent); font-weight: 600; }
+
+.out { flex: 1; margin: 0; padding: 1rem 1.25rem; background: var(--code); font-size: 0.85rem; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.out .h { color: var(--accent); font-weight: 700; }
+.out .r { color: var(--muted); }
+.copy { padding: 0.3rem 0.8rem; border: 0; border-radius: 6px; background: var(--accent); color: var(--accent-fg); font-weight: 600; cursor: pointer; }
+.ghost { padding: 0.3rem 0.6rem; border: 1px solid var(--line); border-radius: 6px; background: none; cursor: pointer; color: var(--muted); }
+
+.theme-switch { display: inline-flex; gap: 2px; }
+.theme-switch button { border: 1px solid var(--line); background: var(--side); padding: 0.1rem 0.45rem; border-radius: 4px; cursor: pointer; font-size: 0.72rem; color: var(--muted); }
+.theme-switch button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+@media (max-width: 959px) { .side { border-right: 0; border-bottom: 1px solid var(--line); } .pane { border-right: 0; border-bottom: 1px solid var(--line); } .bar .status { display: none; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <span class="title">Prompt Builder</span><span class="tag mono">v0.3.0</span>
+  <span class="spacer"></span>
+  <span class="status">Local only <span class="kbd mono">Ctrl</span> <span class="kbd mono">Enter</span> copies</span>
+  <span class="theme-switch" role="group" aria-label="Mockup theme"><button type="button" data-set="auto">Auto</button><button type="button" data-set="light">Light</button><button type="button" data-set="dark">Dark</button></span>
+</header>
+
+<div class="layout">
+  <aside class="side">
+    <section>
+      <h2>Job</h2>
+      <div class="kinds" role="group" aria-label="Kind of job">
+        <button type="button" aria-pressed="true">Writing <small>detected</small></button>
+        <button type="button" aria-pressed="false">Code</button>
+        <button type="button" aria-pressed="false">Plan</button>
+        <button type="button" aria-pressed="false">Analysis</button>
+        <button type="button" aria-pressed="false">Design</button>
+        <button type="button" aria-pressed="false">General</button>
+      </div>
+    </section>
+    <section>
+      <h2>Sharpen</h2>
+      <div class="fields">
+        <div class="field"><label for="f1">Some background</label><input id="f1" placeholder="Optional"></div>
+        <div class="field"><label for="f2">Where it will be published</label><input id="f2" placeholder="Optional"></div>
+        <div class="field filled"><label for="f3">Deadline</label><input id="f3" value="Friday"></div>
+      </div>
+    </section>
+    <section>
+      <h2>Recent</h2>
+      <div class="history">
+        <button type="button">Launch plan for a second coffee shop</button>
+        <button type="button">Fix the contact form error on my site</button>
+        <button type="button">Compare three accounting tools</button>
+        <button type="button" class="clear">Clear recent</button>
+      </div>
+    </section>
+  </aside>
+
+  <section class="pane" aria-label="Your brief">
+    <div class="pane-head">Brief <span class="spacer"></span><span class="hint">plain English is fine</span></div>
+    <textarea aria-label="What are you trying to do?">Write a blog post about how to choose a plumber. Friendly tone, for homeowners, about 800 words.</textarea>
+    <div class="signals" aria-label="What it picked up">
+      <span class="signal">audience <b>homeowners</b></span>
+      <span class="signal">tone <b>friendly</b></span>
+      <span class="signal">length <b>800 words</b></span>
+      <span class="signal">deadline <b>Friday</b></span>
+    </div>
+  </section>
+
+  <section class="pane" aria-label="Your prompt">
+    <div class="pane-head">Prompt <span class="spacer"></span><button type="button" class="ghost">Reset</button><button type="button" class="copy">Copy</button></div>
+<pre class="out mono"><span class="r">You are an experienced writer who produces clear, engaging copy that sounds like a person wrote it.</span>
+
+<span class="h">## What I need</span>
+Write a blog post about how to choose a plumber. Friendly tone, for homeowners, about 800 words.
+
+<span class="h">## Details</span>
+- Audience: homeowners
+- Tone: friendly
+- Length: 800 words
+- Deadline: Friday
+
+<span class="h">## How to respond</span>
+Write the finished piece, ready to use. Use short paragraphs and clear subheadings, and skip filler openings and closings. If something important is missing, ask me before you start. For anything minor, make a sensible assumption and tell me what you assumed.</pre>
+  </section>
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var buttons = document.querySelectorAll('[data-set]');
+  function set(mode) {
+    if (mode === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', mode);
+    buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.set === mode)); });
+  }
+  buttons.forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.set); }); });
+  set(new URLSearchParams(location.search).get('theme') || 'auto');
+})();
+</script>
+</body>
+</html>
