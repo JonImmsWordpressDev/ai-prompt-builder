@@ -106,3 +106,45 @@ export function apbAssemblePrompt(brief, kind, signals, contributions) {
   parts.push(`## ${APB_SECTION_HEADINGS.respond}\n${APB_RESPOND_LINES[k]}`);
   return parts.join('\n\n');
 }
+
+// The page shows the prompt as formatted text, but Copy still hands over the
+// plain string. This splits that string back into display blocks: the role
+// line, then one block per "## " section with its paragraphs and "- " lists.
+export function apbPromptBlocks(prompt) {
+  const text = String(prompt == null ? '' : prompt).trim();
+  if (!text) return { role: '', sections: [] };
+  const chunks = text.split(/\n(?=## )/);
+  const role = chunks[0].startsWith('## ') ? '' : chunks.shift().trim();
+  const sections = chunks.map((chunk) => {
+    const [first, ...rest] = chunk.split('\n');
+    const items = [];
+    let list = null;
+    let para = [];
+    const flush = () => {
+      if (para.length) items.push({ type: 'p', text: para.join('\n') });
+      para = [];
+    };
+    for (const line of rest) {
+      if (line.startsWith('- ')) {
+        flush();
+        if (!list) { list = { type: 'ul', items: [] }; items.push(list); }
+        list.items.push(line.slice(2));
+      } else if (!line.trim()) {
+        flush();
+        list = null;
+      } else {
+        list = null;
+        para.push(line);
+      }
+    }
+    flush();
+    return { heading: first.slice(3).trim(), items };
+  });
+  return { role, sections };
+}
+
+export function apbWordCount(text) {
+  // The "## " and "- " markers are layout, not words.
+  return String(text == null ? '' : text).split(/\s+/)
+    .filter((word) => word && word !== '##' && word !== '-').length;
+}

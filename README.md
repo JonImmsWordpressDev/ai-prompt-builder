@@ -7,7 +7,7 @@ No account, no sign-in, no API key, and nothing to install.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshot-dark.png">
-  <img alt="A brief typed into a single box, with the finished prompt below it: a role line, then Background, What I need, Details, What done looks like, and How to respond." src="assets/screenshot-light.png" width="720">
+  <img alt="A brief typed into a single box on the left, with the finished prompt beside it: a role line, then Background, What I need, Details, What done looks like, and How to respond." src="assets/screenshot-light.png" width="720">
 </picture>
 
 ## Try it
@@ -31,7 +31,7 @@ say what it assumed about anything small, instead of quietly guessing.
 It works out what kind of job you've described and shows you its
 guess. If it's wrong, change it with one click.
 
-Underneath your prompt sit a few optional suggestions, picked for the
+Under your brief sit a few optional suggestions, picked for the
 kind of job: some background for a blog post, your setup for a coding
 problem, what data you have for an analysis. Tap one, type a few
 words, and it folds into the prompt. Ignore them and nothing is lost.
