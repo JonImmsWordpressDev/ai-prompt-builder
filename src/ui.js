@@ -1,7 +1,7 @@
 import {
   APB_KINDS, APB_KIND_LABELS, apbDetectKind, apbExtractSignals,
 } from './detect.js';
-import { apbAssemblePrompt } from './assembler.js';
+import { apbAssemblePrompt, apbPromptBlocks, apbWordCount } from './assembler.js';
 import { APB_NUDGE_DEFS, apbOfferedNudges, apbNudgeContributions } from './nudges.js';
 import { APB_EXAMPLES } from './examples.js';
 import {
@@ -21,6 +21,8 @@ const apbState = {
   // time, so the row never turns into a form.
   openNudge: '',
   history: [],
+  // The plain-text prompt Copy hands over; the page shows a formatted view.
+  prompt: '',
 };
 
 let apbRenderTimer = null;
@@ -176,18 +178,18 @@ function apbRenderNudges(kind, signals) {
   const chips = offered.map((id) => (
     apbState.openNudge === id
       ? openInput(id)
-      : `<button type="button" class="apb-chip" data-open="${apbEscape(id)}">+ ${apbEscape(APB_NUDGE_DEFS[id].label)}</button>`
+      : `<button type="button" class="apb-chip apb-chip-add" data-open="${apbEscape(id)}">${apbEscape(APB_NUDGE_DEFS[id].label)}</button>`
   ));
 
   const filled = answered.map((id) => (
     apbState.openNudge === id
       ? openInput(id)
       : `<button type="button" class="apb-chip apb-chip-done" data-open="${apbEscape(id)}">
-       ${apbEscape(APB_NUDGE_DEFS[id].label)}: ${apbEscape(apbState.nudges[id])}
+       <span><b>${apbEscape(APB_NUDGE_DEFS[id].label)}:</b> ${apbEscape(apbState.nudges[id])}</span>
      </button>`
   ));
 
-  host.innerHTML = `<p class="apb-muted">Make it sharper?</p>
+  host.innerHTML = `<p class="apb-sub">Make it sharper</p>
     <div class="apb-chiprow">${chips.join('')}${filled.join('')}</div>`;
 
   const input = apbEl('apb-nudge-input');
@@ -195,6 +197,16 @@ function apbRenderNudges(kind, signals) {
     input.focus();
     input.setSelectionRange(input.value.length, input.value.length);
   }
+}
+
+function apbPromptHtml(prompt) {
+  const blocks = apbPromptBlocks(prompt);
+  const role = blocks.role ? `<p class="apb-prompt-role">${apbEscape(blocks.role)}</p>` : '';
+  const sections = blocks.sections.map((section) => `<h3>${apbEscape(section.heading)}</h3>${
+    section.items.map((item) => (item.type === 'ul'
+      ? `<ul>${item.items.map((line) => `<li>${apbEscape(line)}</li>`).join('')}</ul>`
+      : `<p>${apbEscape(item.text)}</p>`)).join('')}`).join('');
+  return role + sections;
 }
 
 function apbRender() {
@@ -221,7 +233,11 @@ function apbRender() {
       : 'Auto (detected)';
   }
   apbEl('apb-kind').value = apbState.kindPin;
-  apbEl('apb-prompt').textContent = prompt;
+  apbState.prompt = prompt;
+  apbEl('apb-prompt').innerHTML = apbPromptHtml(prompt);
+  apbEl('apb-prompt-foot').hidden = !prompt;
+  const words = apbWordCount(prompt);
+  apbEl('apb-wordcount').textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
   apbEl('apb-copy').disabled = !prompt;
   apbEl('apb-empty').textContent = prompt
     ? ''
@@ -239,11 +255,11 @@ function apbScheduleRender() {
 
 async function apbCopy() {
   const button = apbEl('apb-copy');
-  const text = apbEl('apb-prompt').textContent;
+  const text = apbState.prompt;
   // Copying is the moment a prompt is worth keeping, whichever of the
   // clipboard paths below ends up working.
   apbRemember();
-  const restore = () => window.setTimeout(() => { button.textContent = 'Copy'; }, 2000);
+  const restore = () => window.setTimeout(() => { button.textContent = 'Copy prompt'; }, 2000);
   try {
     await navigator.clipboard.writeText(text);
     button.textContent = 'Copied';
@@ -252,28 +268,33 @@ async function apbCopy() {
   } catch (err) {
     // Falls through to the file:// and older-browser path below.
   }
+  const scratch = document.createElement('textarea');
+  scratch.value = text;
+  scratch.setAttribute('readonly', '');
+  scratch.setAttribute('aria-hidden', 'true');
+  scratch.style.position = 'absolute';
+  scratch.style.left = '-9999px';
+  document.body.appendChild(scratch);
+  scratch.select();
+  let ok = false;
   try {
-    const scratch = document.createElement('textarea');
-    scratch.value = text;
-    scratch.setAttribute('readonly', '');
-    scratch.style.position = 'absolute';
-    scratch.style.left = '-9999px';
-    document.body.appendChild(scratch);
-    scratch.select();
-    const ok = document.execCommand('copy');
+    ok = document.execCommand('copy');
+  } catch (err) {
+    ok = false;
+  }
+  if (ok) {
     document.body.removeChild(scratch);
-    if (!ok) throw new Error('execCommand returned false');
     button.textContent = 'Copied';
     restore();
-  } catch (err) {
-    button.textContent = 'Press Ctrl+C';
-    const range = document.createRange();
-    range.selectNodeContents(apbEl('apb-prompt'));
-    const selection = window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
-    restore();
+    return;
   }
+  // Last resort: leave the plain text selected for the user to copy. The
+  // formatted view would lose the "## " headings, so it is not selected.
+  button.textContent = 'Press Ctrl+C';
+  scratch.focus();
+  scratch.select();
+  scratch.addEventListener('blur', () => scratch.remove(), { once: true });
+  restore();
 }
 
 // Recording and closing are separate because a click on a different chip

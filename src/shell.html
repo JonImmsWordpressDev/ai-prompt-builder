@@ -8,39 +8,61 @@
 </head>
 <body>
 <header class="apb-header">
-  <h1>AI Prompt Builder</h1>
-  <span class="apb-version"><!--INJECT:VERSION--></span>
+  <div class="apb-brand">
+    <span class="apb-logo" aria-hidden="true">&#10022;</span>
+    <span class="apb-name">AI Prompt Builder</span>
+    <span class="apb-version"><!--INJECT:VERSION--></span>
+  </div>
+  <span class="apb-private">Runs in your browser, nothing is sent</span>
 </header>
 
+<section class="apb-hero">
+  <div class="apb-hero-inner">
+    <h1>Say what you need. Get a prompt worth pasting.</h1>
+    <p>Type it in your own words. It works out the job, adds the details that matter, and tells the AI to ask before guessing.</p>
+  </div>
+</section>
+
 <main class="apb-main">
-  <label class="apb-label" for="apb-brief">What are you trying to do?</label>
-  <textarea id="apb-brief" rows="6" spellcheck="true"
-    placeholder="I need a blog post about choosing a plumber, friendly tone, for homeowners"></textarea>
-
-  <div class="apb-examples" id="apb-examples" hidden></div>
-
-  <p class="apb-kindrow" id="apb-kindrow" hidden>
-    <label for="apb-kind">Looks like:</label>
-    <select id="apb-kind"></select>
-  </p>
-
-  <section class="apb-output" aria-label="Your prompt">
-    <div class="apb-output-head">
-      <h2>Your prompt</h2>
-      <button type="button" id="apb-copy" disabled>Copy</button>
+  <section class="apb-card" aria-labelledby="apb-brief-label">
+    <div class="apb-card-head">
+      <h2><span class="apb-step" aria-hidden="true">1</span><label id="apb-brief-label" for="apb-brief">What are you trying to do?</label></h2>
     </div>
-    <p class="apb-muted" id="apb-empty"></p>
-    <pre class="apb-prompt" id="apb-prompt" tabindex="0"></pre>
-    <div class="apb-nudges" id="apb-nudges"></div>
+    <div class="apb-card-body">
+      <textarea id="apb-brief" rows="6" spellcheck="true"
+        placeholder="I need a blog post about choosing a plumber, friendly tone, for homeowners"></textarea>
+
+      <div class="apb-examples" id="apb-examples" hidden></div>
+
+      <p class="apb-kindrow" id="apb-kindrow" hidden>
+        <label for="apb-kind">Looks like:</label>
+        <select id="apb-kind"></select>
+      </p>
+
+      <div class="apb-nudges" id="apb-nudges"></div>
+    </div>
   </section>
 
-  <details class="apb-history" id="apb-history" hidden>
-    <summary>Recent prompts</summary>
-    <p class="apb-muted">Saved in this browser each time you copy. Nothing is sent anywhere.</p>
-    <ol class="apb-history-list" id="apb-history-list"></ol>
-    <button type="button" class="apb-linkbutton" id="apb-history-clear">Clear recent prompts</button>
-  </details>
+  <section class="apb-card apb-output" aria-labelledby="apb-output-title">
+    <div class="apb-card-head">
+      <h2 id="apb-output-title"><span class="apb-step" aria-hidden="true">2</span>Your prompt</h2>
+      <button type="button" id="apb-copy" disabled>Copy prompt</button>
+    </div>
+    <p class="apb-muted apb-empty" id="apb-empty"></p>
+    <div class="apb-prompt" id="apb-prompt" tabindex="0"></div>
+    <div class="apb-prompt-foot" id="apb-prompt-foot" hidden>
+      <span>Copies as plain text with headings</span>
+      <span id="apb-wordcount"></span>
+    </div>
+  </section>
 </main>
+
+<section class="apb-history" id="apb-history" aria-labelledby="apb-history-title" hidden>
+  <h2 id="apb-history-title">Recent prompts</h2>
+  <p class="apb-muted">Saved in this browser each time you copy. Nothing is sent anywhere.</p>
+  <ol class="apb-history-list" id="apb-history-list"></ol>
+  <button type="button" class="apb-linkbutton" id="apb-history-clear">Clear recent prompts</button>
+</section>
 
 <!--INJECT:SCRIPT-->
 </body>

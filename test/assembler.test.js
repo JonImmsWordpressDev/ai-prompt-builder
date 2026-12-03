@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   APB_SECTION_ORDER, APB_SECTION_HEADINGS, APB_ROLE_LINES,
-  APB_RESPOND_LINES, APB_ASK_FIRST, apbAssemblePrompt,
+  APB_RESPOND_LINES, APB_ASK_FIRST, apbAssemblePrompt, apbPromptBlocks, apbWordCount,
 } from '../src/assembler.js';
 import { APB_KINDS } from '../src/detect.js';
 
@@ -182,4 +182,48 @@ test('nothing the tool writes into a prompt uses em or en dashes', () => {
   for (const line of fixed) {
     assert.equal(/[\u2013\u2014]/.test(line), false, `dash in: ${line}`);
   }
+});
+
+test('prompt blocks split the role line, sections, paragraphs and lists', () => {
+  const prompt = apbAssemblePrompt(
+    'Write a post about plumbers. Friendly tone, for homeowners.',
+    'writing',
+    { audience: 'homeowners', tone: 'friendly', length: '', deadline: '' },
+    { context: ['I run a plumbing firm', 'We are in Leeds'] },
+  );
+  const blocks = apbPromptBlocks(prompt);
+  assert.equal(blocks.role, APB_ROLE_LINES.writing);
+  assert.deepEqual(blocks.sections.map((s) => s.heading),
+    ['Background', 'What I need', 'Details', 'How to respond']);
+  assert.deepEqual(blocks.sections[0].items, [
+    { type: 'p', text: 'I run a plumbing firm' },
+    { type: 'p', text: 'We are in Leeds' },
+  ]);
+  assert.deepEqual(blocks.sections[2].items, [
+    { type: 'ul', items: ['Audience: homeowners', 'Tone: friendly'] },
+  ]);
+  assert.deepEqual(blocks.sections[3].items, [{ type: 'p', text: APB_RESPOND_LINES.writing }]);
+});
+
+test('prompt blocks keep every word of the prompt', () => {
+  const prompt = apbAssemblePrompt('Plan a launch\n\n- step one\n## not a heading here', 'plan', NO_SIGNALS, {
+    done: ['- a dated checklist'],
+  });
+  const blocks = apbPromptBlocks(prompt);
+  const flat = [blocks.role, ...blocks.sections.flatMap((s) => [s.heading, ...s.items.flatMap(
+    (item) => (item.type === 'ul' ? item.items : [item.text]),
+  )])].join(' ');
+  for (const word of prompt.split(/\s+/).filter((w) => w !== '##' && w !== '-')) {
+    assert.ok(flat.includes(word), `lost "${word}"`);
+  }
+});
+
+test('prompt blocks of an empty prompt are empty', () => {
+  assert.deepEqual(apbPromptBlocks(''), { role: '', sections: [] });
+  assert.deepEqual(apbPromptBlocks(null), { role: '', sections: [] });
+});
+
+test('word count ignores heading and list markers', () => {
+  assert.equal(apbWordCount('Role line here.\n\n## Details\n- Tone: friendly'), 6);
+  assert.equal(apbWordCount(''), 0);
 });
