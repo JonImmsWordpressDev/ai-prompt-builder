@@ -73,3 +73,12 @@ export function apbNudgeContributions(answers) {
   }
   return out;
 }
+
+// The state a brief-box edit leaves behind. An emptied box starts fresh:
+// no pinned kind and no chip answers, so the next, unrelated brief does
+// not inherit the last one's details.
+export function apbBriefInputState(brief) {
+  const text = String(brief == null ? '' : brief);
+  if (text.trim()) return { brief: text };
+  return { brief: text, kindPin: '', nudges: {}, openNudge: '' };
+}

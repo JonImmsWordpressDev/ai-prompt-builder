@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   APB_NUDGE_DEFS, APB_NUDGE_ORDER, APB_NUDGE_LIMIT,
-  apbOfferedNudges, apbNudgeContributions,
+  apbOfferedNudges, apbNudgeContributions, apbBriefInputState,
 } from '../src/nudges.js';
 import { APB_KINDS } from '../src/detect.js';
 
@@ -131,4 +131,23 @@ test('contribution order is stable regardless of answer insertion order', () => 
   const a = apbNudgeContributions({ avoid: 'jargon', length: '500 words' });
   const b = apbNudgeContributions({ length: '500 words', avoid: 'jargon' });
   assert.deepEqual(a.constraints, b.constraints);
+});
+
+test('editing the brief keeps the pinned kind and chip answers', () => {
+  assert.deepEqual(apbBriefInputState('Fix a bug in the login form'), {
+    brief: 'Fix a bug in the login form',
+  });
+});
+
+test('an emptied brief drops the pinned kind and every chip answer', () => {
+  for (const value of ['', '   \n ', null, undefined]) {
+    assert.deepEqual(apbBriefInputState(value), {
+      brief: value == null ? '' : value, kindPin: '', nudges: {}, openNudge: '',
+    });
+  }
+});
+
+test('the emptied state carries no answer into the next prompt', () => {
+  const contrib = apbNudgeContributions(apbBriefInputState('').nudges);
+  assert.ok(Object.values(contrib).every((lines) => lines.length === 0));
 });

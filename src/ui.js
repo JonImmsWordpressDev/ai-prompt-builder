@@ -2,7 +2,9 @@ import {
   APB_KINDS, APB_KIND_LABELS, apbDetectKind, apbExtractSignals,
 } from './detect.js';
 import { apbAssemblePrompt, apbPromptBlocks, apbWordCount } from './assembler.js';
-import { APB_NUDGE_DEFS, apbOfferedNudges, apbNudgeContributions } from './nudges.js';
+import {
+  APB_NUDGE_DEFS, apbOfferedNudges, apbNudgeContributions, apbBriefInputState,
+} from './nudges.js';
 import { APB_EXAMPLES } from './examples.js';
 import {
   apbHistorySanitize, apbHistoryAdd, apbHistoryHas, apbHistoryTitle,
@@ -319,10 +321,9 @@ function apbCommitNudge(id, value) {
 
 function apbWire() {
   apbEl('apb-brief').addEventListener('input', (event) => {
-    apbState.brief = event.target.value;
-    // Clearing the box releases a pinned kind, so the next brief is
-    // detected fresh rather than inheriting the last one's override.
-    if (!apbState.brief.trim()) apbState.kindPin = '';
+    // Clearing the box releases a pinned kind and the chip answers, so the
+    // next brief is detected fresh rather than inheriting the last one's.
+    Object.assign(apbState, apbBriefInputState(event.target.value));
     apbSaveDraft();
     apbScheduleRender();
   });
