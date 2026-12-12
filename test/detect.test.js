@@ -138,6 +138,24 @@ test('length accepts single-digit word counts', () => {
   assert.equal(apbExtractLength('A 6-word story'), '6 word');
 });
 
+test('keeps a limit typed before the length', () => {
+  assert.equal(apbExtractLength('Write a LinkedIn post for recruiters, no more than 200 words'), 'no more than 200 words');
+  assert.equal(apbExtractLength('Write a short bio for my website, under 100 words'), 'under 100 words');
+  assert.equal(apbExtractLength('Write an article for beginners. Keep it under 1000 words.'), 'under 1000 words');
+  assert.equal(apbExtractLength('Under 1,500 words please'), 'under 1,500 words');
+  assert.equal(apbExtractLength('less than 280 characters'), 'less than 280 characters');
+  assert.equal(apbExtractLength('fewer than 50 words'), 'fewer than 50 words');
+  assert.equal(apbExtractLength('not more than 300 words'), 'not more than 300 words');
+  assert.equal(apbExtractLength('at most 2 pages'), 'at most 2 pages');
+  assert.equal(apbExtractLength('at least 3 pages'), 'at least 3 pages');
+  assert.equal(apbExtractLength('more than 500 words'), 'more than 500 words');
+  assert.equal(apbExtractLength('over 10 slides'), 'over 10 slides');
+  assert.equal(apbExtractLength('max 150 words'), 'max 150 words');
+  assert.equal(apbExtractLength('a maximum of 5 minutes'), 'maximum of 5 minutes');
+  assert.equal(apbExtractLength('up to 500-800 words'), 'up to 500-800 words');
+  assert.equal(apbExtractLength('under 30 seconds'), 'under 30 seconds');
+});
+
 test('deadline matches the accepted date shapes', () => {
   assert.equal(apbExtractDeadline('needed by Friday'), 'Friday');
   assert.equal(apbExtractDeadline('due tomorrow'), 'tomorrow');
