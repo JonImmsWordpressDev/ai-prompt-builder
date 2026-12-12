@@ -275,3 +275,19 @@ test('ambiguous words no longer drag a brief to the wrong kind', () => {
   assert.equal(apbDetectKind('A python script that renames my photos'), 'code');
   assert.equal(apbDetectKind('Write a product description for my candles'), 'writing');
 });
+
+test('audience rejects the thing being made and reaches a later "for"', () => {
+  assert.equal(apbExtractAudience('I need a logo for my bakery'), '');
+  assert.equal(apbExtractAudience('Write a short bio for my website'), '');
+  assert.equal(
+    apbExtractAudience('Write copy for the homepage of my plumbing business for homeowners in Leeds'),
+    'homeowners in Leeds',
+  );
+  assert.equal(apbExtractAudience('Create a meal plan for the week for 4 people'), '4 people');
+  // A later "for" ends the capture instead of being swallowed into it.
+  assert.equal(apbExtractAudience('Write copy for my clients for the holidays'), 'my clients');
+  // People stay accepted, even when a thing word sits in front of them.
+  assert.equal(apbExtractAudience('Write emails for our customers'), 'our customers');
+  assert.equal(apbExtractAudience('a post for small business owners'), 'small business owners');
+  assert.equal(apbExtractAudience('Plan a trip for 2 weeks for my family'), 'my family');
+});
