@@ -167,12 +167,32 @@ export function apbExtractAudience(brief) {
   return '';
 }
 
+// A tone word the brief asks to avoid ("not too formal", "non-technical",
+// "avoid sounding casual") is not a tone to ask for. The negation has to sit
+// in the same clause, separated from the word only by fillers like "too".
+const APB_TONE_NEGATION_RE = new RegExp(
+  '(?:\\bnon[-\\s]?'
+  + '|\\b(?:not|never|no|avoid|avoiding|without|don[\'\u2019]?t|doesn[\'\u2019]?t|nothing)'
+  + '(?:\\s+(?:too|overly|so|very|sound|sounding|seem|seeming|be|being|a|an|the|anything|remotely))*\\s+)$',
+  'i',
+);
+
+function apbToneNegated(text, at) {
+  const clause = text.slice(0, at).split(/[,.;:!?]/).pop();
+  return APB_TONE_NEGATION_RE.test(clause);
+}
+
 export function apbExtractTone(brief) {
   const text = String(brief == null ? '' : brief);
   const found = [];
   for (const word of APB_TONE_WORDS) {
-    const match = new RegExp(`\\b${word}\\b`, 'i').exec(text);
-    if (match) found.push({ word, at: match.index });
+    const re = new RegExp(`\\b${word}\\b`, 'gi');
+    let match;
+    while ((match = re.exec(text))) {
+      if (apbToneNegated(text, match.index)) continue;
+      found.push({ word, at: match.index });
+      break;
+    }
   }
   found.sort((a, b) => a.at - b.at);
   return found.map((entry) => entry.word).join(', ');
