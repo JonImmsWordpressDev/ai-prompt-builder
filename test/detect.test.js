@@ -99,6 +99,22 @@ test('collects every tone word in brief order', () => {
   assert.equal(apbExtractTone('no tone words here'), '');
 });
 
+test('skips tone words the brief asks to avoid', () => {
+  assert.equal(apbExtractTone('Write a newsletter for our customers, not too formal'), '');
+  assert.equal(apbExtractTone('Write a non-technical explanation of APIs for managers'), '');
+  assert.equal(apbExtractTone('Draft a formal complaint letter, avoid sounding casual'), 'formal');
+  assert.equal(apbExtractTone('warm, but don\u2019t be blunt'), 'warm');
+  assert.equal(apbExtractTone('nothing academic, keep it plain'), 'plain');
+  assert.equal(apbExtractTone('without being overly technical'), '');
+});
+
+test('a negation in another clause does not hide a tone word', () => {
+  assert.equal(apbExtractTone('friendly and formal'), 'friendly, formal');
+  assert.equal(apbExtractTone('not long. Keep it formal'), 'formal');
+  assert.equal(apbExtractTone('not formal but friendly'), 'friendly');
+  assert.equal(apbExtractTone('not too formal, but formal enough for a bank'), 'formal');
+});
+
 test('length matches the three patterns in priority order', () => {
   assert.equal(apbExtractLength('about 800 words, 3 pages, keep it short'), '800 words');
   assert.equal(apbExtractLength('3 paragraphs, keep it short'), '3 paragraphs');
