@@ -130,8 +130,35 @@ const APB_COUNT_RE = /^(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|
 // still describing the people.
 export const APB_AUDIENCE_STOP_WORDS = [
   'about', 'on', 'explaining', 'covering', 'regarding', 'that', 'which',
-  'so', 'because', 'to', 'with', 'using', 'by', 'due', 'before',
+  'so', 'because', 'to', 'with', 'using', 'by', 'due', 'before', 'for',
 ];
+
+// A capture whose head noun is one of these names the thing being made or
+// the occasion, not who it is for: "for my bakery", "for the homepage of my
+// business", "for the week". It is rejected so a later "for" can still
+// supply the real audience, or the chip still asks. People ("for my family",
+// "for our customers") are never on this list.
+export const APB_AUDIENCE_THING_WORDS = [
+  'website', 'site', 'homepage', 'page', 'blog', 'newsletter', 'podcast',
+  'business', 'company', 'shop', 'bakery', 'cafe', 'restaurant', 'salon',
+  'app', 'store', 'brand', 'product', 'project', 'event', 'wedding', 'party',
+  'day', 'week', 'weekend', 'month', 'year',
+];
+
+function apbIsThingWord(word) {
+  const w = word.toLowerCase().replace(/['\u2019]s$/, '').replace(/[^a-z]/g, '');
+  if (APB_AUDIENCE_THING_WORDS.includes(w)) return true;
+  if (w.endsWith('es') && APB_AUDIENCE_THING_WORDS.includes(w.slice(0, -2))) return true;
+  return w.endsWith('s') && APB_AUDIENCE_THING_WORDS.includes(w.slice(0, -1));
+}
+
+// The head noun is the last word, or the word before "of" when there is one
+// ("the homepage of my plumbing business" is a homepage).
+function apbNamesAThing(words) {
+  const of = words.findIndex((word, i) => i > 0 && word.toLowerCase() === 'of');
+  if (of !== -1 && apbIsThingWord(words[of - 1])) return true;
+  return apbIsThingWord(words[words.length - 1]);
+}
 
 export function apbExtractAudience(brief) {
   const text = String(brief == null ? '' : brief);
@@ -159,6 +186,7 @@ export function apbExtractAudience(brief) {
         (word, i) => i > 0 && APB_AUDIENCE_STOP_WORDS.includes(word.toLowerCase()),
       );
       const kept = stop === -1 ? words : words.slice(0, stop);
+      if (apbNamesAThing(kept)) continue;
       const phrase = kept.slice(0, 5).join(' ').trim();
       if (phrase.length < 3) continue;
       return phrase;
