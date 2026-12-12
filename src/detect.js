@@ -178,13 +178,30 @@ export function apbExtractTone(brief) {
   return found.map((entry) => entry.word).join(', ');
 }
 
+// A limit typed before the number ("no more than 200 words") is part of
+// the length: dropping it turns a ceiling into a target.
+const APB_LENGTH_QUALIFIER = '(?:\\b(no more than|not more than|less than|fewer than|more than'
+  + '|at most|at least|under|over|max(?:imum)?(?:\\s+of)?|min(?:imum)?(?:\\s+of)?|up to)\\s+)?';
+
+const APB_COUNTED_RE = new RegExp(APB_LENGTH_QUALIFIER
+  + '\\b((?:\\d{1,3}(?:,\\d{3})+|\\d{1,5})(?:\\s*(?:-|\\u2013|to|and)\\s*(?:\\d{1,3}(?:,\\d{3})+|\\d{1,5}))?)'
+  + '\\s*-?\\s*(words?|characters?|chars?)\\b', 'i');
+
+const APB_UNITISED_RE = new RegExp(APB_LENGTH_QUALIFIER
+  + '\\b(\\d{1,3}(?:\\s*(?:-|\\u2013|to|and)\\s*\\d{1,3})?)'
+  + '\\s*-?\\s*(pages?|paragraphs?|slides?|minutes?|mins?|seconds?|secs?)\\b', 'i');
+
+function apbLengthQualifier(match) {
+  return match[1] ? `${match[1].toLowerCase().replace(/\s+/g, ' ')} ` : '';
+}
+
 export function apbExtractLength(brief) {
   const text = String(brief == null ? '' : brief);
   // Each number may be a range as typed: "500-1000", "800 to 1,200", "500 and 800".
-  const counted = /\b((?:\d{1,3}(?:,\d{3})+|\d{1,5})(?:\s*(?:-|\u2013|to|and)\s*(?:\d{1,3}(?:,\d{3})+|\d{1,5}))?)\s*-?\s*(words?|characters?|chars?)\b/i.exec(text);
-  if (counted) return `${counted[1]} ${counted[2].toLowerCase()}`;
-  const unitised = /\b(\d{1,3}(?:\s*(?:-|\u2013|to|and)\s*\d{1,3})?)\s*-?\s*(pages?|paragraphs?|slides?|minutes?|mins?|seconds?|secs?)\b/i.exec(text);
-  if (unitised) return `${unitised[1]} ${unitised[2].toLowerCase()}`;
+  const counted = APB_COUNTED_RE.exec(text);
+  if (counted) return `${apbLengthQualifier(counted)}${counted[2]} ${counted[3].toLowerCase()}`;
+  const unitised = APB_UNITISED_RE.exec(text);
+  if (unitised) return `${apbLengthQualifier(unitised)}${unitised[2]} ${unitised[3].toLowerCase()}`;
   const adjective = /\b(short|brief|long|in-depth|detailed)\b/i.exec(text);
   if (adjective) return adjective[1].toLowerCase();
   return '';
