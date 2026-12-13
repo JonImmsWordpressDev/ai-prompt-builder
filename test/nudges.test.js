@@ -4,7 +4,7 @@ import {
   APB_NUDGE_DEFS, APB_NUDGE_ORDER, APB_NUDGE_LIMIT,
   apbOfferedNudges, apbNudgeContributions, apbBriefInputState,
 } from '../src/nudges.js';
-import { APB_KINDS } from '../src/detect.js';
+import { APB_KINDS, apbExtractSignals } from '../src/detect.js';
 
 const NO_SIGNALS = { audience: '', tone: '', length: '', deadline: '' };
 
@@ -150,4 +150,10 @@ test('an emptied brief drops the pinned kind and every chip answer', () => {
 test('the emptied state carries no answer into the next prompt', () => {
   const contrib = apbNudgeContributions(apbBriefInputState('').nudges);
   assert.ok(Object.values(contrib).every((lines) => lines.length === 0));
+});
+
+test('a purpose after "for" leaves the audience chip on offer', () => {
+  const signals = apbExtractSignals('write a guide for getting started with budgeting');
+  assert.equal(signals.audience, '');
+  assert.ok(apbOfferedNudges('writing', signals, {}).includes('audience'));
 });
