@@ -172,6 +172,15 @@ test('keeps a limit typed before the length', () => {
   assert.equal(apbExtractLength('under 30 seconds'), 'under 30 seconds');
 });
 
+test('keeps "within", "no longer than" and "not exceeding" limits', () => {
+  assert.equal(apbExtractLength('write a bio, keep it within 150 words'), 'within 150 words');
+  assert.equal(apbExtractLength('write a post no longer than 300 words'), 'no longer than 300 words');
+  assert.equal(apbExtractLength('write a post not longer than 300 words'), 'not longer than 300 words');
+  assert.equal(apbExtractLength('write a post not exceeding 500 words'), 'not exceeding 500 words');
+  assert.equal(apbExtractLength('a report within 2 pages'), 'within 2 pages');
+  assert.equal(apbExtractLength('a talk no longer than 10 minutes'), 'no longer than 10 minutes');
+});
+
 test('deadline matches the accepted date shapes', () => {
   assert.equal(apbExtractDeadline('needed by Friday'), 'Friday');
   assert.equal(apbExtractDeadline('due tomorrow'), 'tomorrow');
