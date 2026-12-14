@@ -145,6 +145,20 @@ export const APB_AUDIENCE_THING_WORDS = [
   'day', 'week', 'weekend', 'month', 'year',
 ];
 
+// A capture that opens on an -ing word names a purpose, not people: "an app
+// for tracking expenses", "a guide for getting started". These -ing words
+// usually describe people instead ("for working parents"), so they are kept.
+export const APB_AUDIENCE_PEOPLE_ING = [
+  'working', 'aspiring', 'budding', 'existing', 'returning', 'incoming',
+  'graduating', 'emerging', 'practicing', 'practising', 'visiting', 'aging',
+  'ageing', 'struggling', 'expecting', 'grieving', 'recovering', 'retiring',
+];
+
+function apbIsPurposeGerund(word) {
+  const w = word.toLowerCase().replace(/[^a-z]/g, '');
+  return /^[a-z]{2,}ing$/.test(w) && !APB_AUDIENCE_PEOPLE_ING.includes(w);
+}
+
 function apbIsThingWord(word) {
   const w = word.toLowerCase().replace(/['\u2019]s$/, '').replace(/[^a-z]/g, '');
   if (APB_AUDIENCE_THING_WORDS.includes(w)) return true;
@@ -181,6 +195,7 @@ export function apbExtractAudience(brief) {
       const first = words[0].toLowerCase();
       if (APB_AUDIENCE_REJECT.includes(first)) continue;
       if (APB_AUDIENCE_TIME_WORDS.includes(first)) continue;
+      if (apbIsPurposeGerund(first)) continue;
       if (APB_COUNT_RE.test(first) && APB_DURATION_UNIT_RE.test(words[1] || '')) continue;
       const stop = words.findIndex(
         (word, i) => i > 0 && APB_AUDIENCE_STOP_WORDS.includes(word.toLowerCase()),

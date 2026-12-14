@@ -325,3 +325,18 @@ test('audience rejects the thing being made and reaches a later "for"', () => {
   assert.equal(apbExtractAudience('a post for small business owners'), 'small business owners');
   assert.equal(apbExtractAudience('Plan a trip for 2 weeks for my family'), 'my family');
 });
+
+test('audience skips purposes that open on an -ing word', () => {
+  assert.equal(apbExtractAudience('build an app for tracking expenses'), '');
+  assert.equal(apbExtractAudience('write a guide for getting started with budgeting'), '');
+  assert.equal(apbExtractAudience('a checklist for moving house'), '');
+  assert.equal(apbExtractAudience('write code for parsing CSV in Python'), '');
+  assert.equal(apbExtractAudience('a guide for getting started, for teenagers'), 'teenagers');
+  assert.equal(apbExtractAudience('an app for tracking expenses for students'), 'students');
+});
+
+test('audience keeps -ing words that describe people', () => {
+  assert.equal(apbExtractAudience('a meal plan for working parents'), 'working parents');
+  assert.equal(apbExtractAudience('a guide for aspiring writers'), 'aspiring writers');
+  assert.equal(apbExtractAudience('an email for existing customers'), 'existing customers');
+});
