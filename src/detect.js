@@ -248,12 +248,14 @@ const APB_LENGTH_QUALIFIER = '(?:\\b(no more than|not more than|no longer than|n
   + '|less than|fewer than|more than|within'
   + '|at most|at least|under|over|max(?:imum)?(?:\\s+of)?|min(?:imum)?(?:\\s+of)?|up to)\\s+)?';
 
+// A number never starts right after "<digit>.", so a decimal ("1.5 minute")
+// is read whole, or (for word counts) not at all, instead of from its tail.
 const APB_COUNTED_RE = new RegExp(APB_LENGTH_QUALIFIER
-  + '\\b((?:\\d{1,3}(?:,\\d{3})+|\\d{1,5})(?:\\s*(?:-|\\u2013|to|and)\\s*(?:\\d{1,3}(?:,\\d{3})+|\\d{1,5}))?)'
+  + '\\b(?<!\\d\\.)((?:\\d{1,3}(?:,\\d{3})+|\\d{1,5})(?:\\s*(?:-|\\u2013|to|and)\\s*(?:\\d{1,3}(?:,\\d{3})+|\\d{1,5}))?)'
   + '\\s*-?\\s*(words?|characters?|chars?)\\b', 'i');
 
 const APB_UNITISED_RE = new RegExp(APB_LENGTH_QUALIFIER
-  + '\\b(\\d{1,3}(?:\\s*(?:-|\\u2013|to|and)\\s*\\d{1,3})?)'
+  + '\\b(?<!\\d\\.)(\\d{1,3}(?:\\.\\d+)?(?:\\s*(?:-|\\u2013|to|and)\\s*\\d{1,3}(?:\\.\\d+)?)?)'
   + '\\s*-?\\s*(pages?|paragraphs?|slides?|minutes?|mins?|seconds?|secs?)\\b', 'i');
 
 function apbLengthQualifier(match) {

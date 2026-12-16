@@ -154,6 +154,22 @@ test('length accepts single-digit word counts', () => {
   assert.equal(apbExtractLength('A 6-word story'), '6 word');
 });
 
+test('length keeps a decimal whole instead of reading the digits after the point', () => {
+  assert.equal(apbExtractLength('a 1.5 minute video script'), '1.5 minute');
+  assert.equal(apbExtractLength('a speech of 3.5 minutes'), '3.5 minutes');
+  assert.equal(apbExtractLength('a 0.5 page summary'), '0.5 page');
+  assert.equal(apbExtractLength('a 1.5-2 minute explainer'), '1.5-2 minute');
+  assert.equal(apbExtractLength('a 2 to 2.5 minute pitch'), '2 to 2.5 minute');
+  assert.equal(apbExtractLength('under 1.5 pages'), 'under 1.5 pages');
+  assert.equal(apbExtractLength('a 10-minute talk'), '10 minute');
+});
+
+test('length does not read a word count from after a decimal point', () => {
+  assert.equal(apbExtractLength('about 2.500 words'), '');
+  assert.equal(apbExtractLength('about 2.500 words, 3 pages'), '3 pages');
+  assert.equal(apbExtractLength('a 1,500 word article'), '1,500 word');
+});
+
 test('keeps a limit typed before the length', () => {
   assert.equal(apbExtractLength('Write a LinkedIn post for recruiters, no more than 200 words'), 'no more than 200 words');
   assert.equal(apbExtractLength('Write a short bio for my website, under 100 words'), 'under 100 words');
