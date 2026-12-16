@@ -181,6 +181,14 @@ test('keeps "within", "no longer than" and "not exceeding" limits', () => {
   assert.equal(apbExtractLength('a talk no longer than 10 minutes'), 'no longer than 10 minutes');
 });
 
+test('keeps "no less than" and "no fewer than" minimums', () => {
+  assert.equal(apbExtractLength('Write a blog post of no less than 300 words'), 'no less than 300 words');
+  assert.equal(apbExtractLength('not less than 300 words'), 'not less than 300 words');
+  assert.equal(apbExtractLength('a deck of no fewer than 5 slides'), 'no fewer than 5 slides');
+  assert.equal(apbExtractLength('not fewer than 2 pages'), 'not fewer than 2 pages');
+  assert.equal(apbExtractLength('less than 280 characters'), 'less than 280 characters');
+});
+
 test('deadline matches the accepted date shapes', () => {
   assert.equal(apbExtractDeadline('needed by Friday'), 'Friday');
   assert.equal(apbExtractDeadline('due tomorrow'), 'tomorrow');
