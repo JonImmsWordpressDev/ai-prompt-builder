@@ -244,7 +244,8 @@ export function apbExtractTone(brief) {
 // A limit typed before the number ("no more than 200 words") is part of
 // the length: dropping it turns a ceiling into a target.
 const APB_LENGTH_QUALIFIER = '(?:\\b(no more than|not more than|no longer than|not longer than'
-  + '|not exceeding|less than|fewer than|more than|within'
+  + '|not exceeding|no less than|not less than|no fewer than|not fewer than'
+  + '|less than|fewer than|more than|within'
   + '|at most|at least|under|over|max(?:imum)?(?:\\s+of)?|min(?:imum)?(?:\\s+of)?|up to)\\s+)?';
 
 const APB_COUNTED_RE = new RegExp(APB_LENGTH_QUALIFIER
