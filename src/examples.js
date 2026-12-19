@@ -23,6 +23,11 @@ export const APB_EXAMPLES = [
     brief: 'Compare three accounting tools for a five-person business and give me the pros and cons of each.',
   },
   {
+    label: 'Research a topic',
+    kind: 'research',
+    brief: 'Research the benefits and drawbacks of moving our office to a four-day week, with sources, as a short PDF report.',
+  },
+  {
     label: 'A logo brief',
     kind: 'design',
     brief: 'Design a logo and colour palette for a dog grooming business aimed at busy professionals.',

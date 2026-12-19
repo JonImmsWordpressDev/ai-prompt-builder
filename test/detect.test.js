@@ -7,8 +7,8 @@ import {
   apbExtractDeadline, apbExtractSignals,
 } from '../src/detect.js';
 
-test('exposes six kinds, each with a label', () => {
-  assert.deepEqual(APB_KINDS, ['writing', 'code', 'plan', 'analysis', 'design', 'general']);
+test('exposes seven kinds, each with a label', () => {
+  assert.deepEqual(APB_KINDS, ['writing', 'code', 'plan', 'analysis', 'research', 'design', 'general']);
   for (const kind of APB_KINDS) {
     assert.equal(typeof APB_KIND_LABELS[kind], 'string');
     assert.ok(APB_KIND_LABELS[kind].length > 0);
@@ -17,7 +17,7 @@ test('exposes six kinds, each with a label', () => {
 
 test('tie-break order lists every kind exactly once', () => {
   assert.deepEqual([...APB_KIND_TIEBREAK].sort(), [...APB_KINDS].sort());
-  assert.deepEqual(APB_KIND_TIEBREAK, ['code', 'design', 'analysis', 'plan', 'writing', 'general']);
+  assert.deepEqual(APB_KIND_TIEBREAK, ['research', 'code', 'design', 'analysis', 'plan', 'writing', 'general']);
 });
 
 test('picks each kind from a representative brief', () => {
@@ -26,6 +26,21 @@ test('picks each kind from a representative brief', () => {
   assert.equal(apbDetectKind('I need a roadmap and timeline for the launch'), 'plan');
   assert.equal(apbDetectKind('Compare these two spreadsheets and give me the trends'), 'analysis');
   assert.equal(apbDetectKind('A logo and colour palette for my brand'), 'design');
+  assert.equal(apbDetectKind('Research the benefits and drawbacks of a four-day week'), 'research');
+});
+
+test('a research brief about code is research, not code', () => {
+  // Issue #41: a research-and-report brief that names WordPress used to get
+  // the Code role line and "Give me the working code".
+  const brief = 'I am looking into do some research into buildertrend.com, updating the current '
+    + 'wordpress - wp-rig, to a custom theme and headless wordpress. I would like to know '
+    + 'everything that would be involved, what would the benifis be, what would be the drawbacks. '
+    + 'Use my branded buildertrend guide, to produce a PDF with everything.';
+  assert.equal(apbDetectKind(brief), 'research');
+  // One research word against one code word: research wins the tie.
+  assert.equal(apbDetectKind('research wordpress'), 'research');
+  // A real code job still reads as code.
+  assert.equal(apbDetectKind('Fix the bug in the login api endpoint'), 'code');
 });
 
 test('scores distinct keywords, not repeats', () => {

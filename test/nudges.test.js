@@ -38,6 +38,7 @@ test('offers each kind its most useful three first when nothing is known', () =>
   assert.deepEqual(apbOfferedNudges('writing', NO_SIGNALS, {}), ['audience', 'tone', 'context']);
   assert.deepEqual(apbOfferedNudges('code', NO_SIGNALS, {}), ['stack', 'done', 'test']);
   assert.deepEqual(apbOfferedNudges('general', NO_SIGNALS, {}), ['context', 'done', 'audience']);
+  assert.deepEqual(apbOfferedNudges('research', NO_SIGNALS, {}), ['compare', 'format', 'sources']);
 });
 
 test('code never offers tone or audience', () => {
