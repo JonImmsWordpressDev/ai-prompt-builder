@@ -1,10 +1,11 @@
-export const APB_KINDS = ['writing', 'code', 'plan', 'analysis', 'design', 'general'];
+export const APB_KINDS = ['writing', 'code', 'plan', 'analysis', 'research', 'design', 'general'];
 
 export const APB_KIND_LABELS = {
   writing: 'Writing',
   code: 'Code',
   plan: 'Plan',
   analysis: 'Analysis',
+  research: 'Research',
   design: 'Design',
   general: 'General',
 };
@@ -42,9 +43,16 @@ export const APB_KIND_KEYWORDS = {
   ],
   analysis: [
     'analyse', 'analyze', 'analysis', 'compare', 'comparison',
-    'evaluate', 'research', 'pros and cons', 'data', 'insights',
+    'evaluate', 'pros and cons', 'data', 'insights',
     'findings', 'assess', 'audit', 'spreadsheet', 'spreadsheets',
     'trends', 'metrics', 'benchmark',
+  ],
+  // A research brief often names the tech it is about ("research moving
+  // our WordPress site to headless"), so these words win ties against code.
+  research: [
+    'research', 'researching', 'investigate', 'look into', 'looking into',
+    'find out', 'benefits', 'drawbacks', 'downsides', 'report', 'pdf',
+    'sources', 'citations', 'literature review',
   ],
   design: [
     'design', 'logo', 'layout', 'mockup', 'wireframe', 'branding',
@@ -55,8 +63,9 @@ export const APB_KIND_KEYWORDS = {
 
 // Narrower vocabularies win ties. `writing` sits low because its list
 // holds broad words ("page", "description", "copy") that would
-// otherwise claim ties it has not earned.
-export const APB_KIND_TIEBREAK = ['code', 'design', 'analysis', 'plan', 'writing', 'general'];
+// otherwise claim ties it has not earned. `research` sits first because a
+// research brief names its subject, and that subject is often code.
+export const APB_KIND_TIEBREAK = ['research', 'code', 'design', 'analysis', 'plan', 'writing', 'general'];
 
 export function apbEscapeRegExp(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

@@ -22,6 +22,7 @@ export const APB_ROLE_LINES = {
   code: 'You are an experienced software engineer. You write correct, readable code and explain your reasoning briefly.',
   plan: 'You are an experienced planner who turns goals into clear, ordered, realistic steps.',
   analysis: 'You are a careful analyst. You weigh evidence, show your reasoning, and say when something is uncertain.',
+  research: 'You are an experienced researcher. You cite your sources, weigh the benefits and drawbacks fairly, and say when something is uncertain.',
   design: 'You are an experienced designer with a strong sense of layout, hierarchy and typography.',
   general: 'You are a capable, careful assistant.',
 };
@@ -33,6 +34,7 @@ export const APB_RESPOND_LINES = {
   code: `Give me the working code, with a short explanation of what it does and how to check it. Point out anything you changed beyond what I asked for. ${APB_ASK_FIRST}`,
   plan: `Give me a numbered plan with realistic steps. Say what has to happen first, and flag anything that could hold the rest up. ${APB_ASK_FIRST}`,
   analysis: `Give me your findings first, then the reasoning behind them, then anything you're unsure about. Keep facts and opinions clearly apart. ${APB_ASK_FIRST}`,
+  research: `Give me your findings first, then the benefits, drawbacks and risks, in plain language and in the format I asked for. Say where each key fact comes from. ${APB_ASK_FIRST}`,
   design: `Describe the design clearly enough that someone could build it: layout, hierarchy, colour and type. Explain the main choices in a line each. ${APB_ASK_FIRST}`,
   general: `Give me a clear, complete answer. ${APB_ASK_FIRST}`,
 };

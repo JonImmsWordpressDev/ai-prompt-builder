@@ -19,6 +19,9 @@ export const APB_NUDGE_DEFS = {
   freeze: { label: 'what not to change', section: 'constraints', prefix: 'Do not change: ', hint: 'e.g. the database schema' },
   deadline: { label: 'a deadline', section: 'constraints', prefix: 'Deadline: ', hint: 'e.g. end of the month' },
   where: { label: "where it'll be used", section: 'constraints', prefix: 'Will be used: ', hint: 'e.g. Instagram and a printed flyer' },
+  compare: { label: 'what to compare', section: 'need', prefix: 'Compare: ', hint: 'e.g. our current setup against going headless' },
+  format: { label: 'the output format', section: 'constraints', prefix: 'Format: ', hint: 'e.g. a PDF report with a one-page summary' },
+  sources: { label: 'sources to use', section: 'context', prefix: 'Sources to use: ', hint: 'e.g. my brand guide and the official docs' },
   brand: { label: 'brand or colours', section: 'constraints', prefix: 'Brand and colour: ', hint: 'e.g. black and white, bold sans-serif' },
 };
 
@@ -31,6 +34,7 @@ export const APB_NUDGE_ORDER = {
   code: ['stack', 'done', 'test', 'freeze', 'context'],
   plan: ['context', 'deadline', 'done', 'who', 'audience'],
   analysis: ['data', 'decision', 'context', 'audience', 'done'],
+  research: ['compare', 'format', 'sources', 'context', 'audience', 'decision'],
   design: ['audience', 'where', 'brand', 'context', 'tone'],
   general: ['context', 'done', 'audience', 'avoid'],
 };
