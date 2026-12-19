@@ -227,3 +227,17 @@ test('word count ignores heading and list markers', () => {
   assert.equal(apbWordCount('Role line here.\n\n## Details\n- Tone: friendly'), 6);
   assert.equal(apbWordCount(''), 0);
 });
+
+test('a research prompt asks for findings, benefits and drawbacks, not code', () => {
+  const out = apbAssemblePrompt('Research going headless', 'research', NO_SIGNALS, {
+    need: ['Compare: our current theme against headless'],
+    context: ['Sources to use: my brand guide'],
+    constraints: ['Format: a PDF report'],
+  });
+  assert.ok(out.startsWith(APB_ROLE_LINES.research));
+  assert.ok(out.includes('## Background\nSources to use: my brand guide'));
+  assert.ok(out.includes('Research going headless\n\nCompare: our current theme against headless'));
+  assert.ok(out.includes('- Format: a PDF report'));
+  assert.ok(out.includes('findings first, then the benefits, drawbacks and risks'));
+  assert.equal(/working code/i.test(out), false);
+});
