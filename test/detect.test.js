@@ -121,6 +121,10 @@ test('skips tone words the brief asks to avoid', () => {
   assert.equal(apbExtractTone('warm, but don\u2019t be blunt'), 'warm');
   assert.equal(apbExtractTone('nothing academic, keep it plain'), 'plain');
   assert.equal(apbExtractTone('without being overly technical'), '');
+  assert.equal(apbExtractTone('Make this email sound less formal'), '');
+  assert.equal(apbExtractTone('make it more casual and less technical'), 'casual');
+  assert.equal(apbExtractTone('formal, less playful'), 'formal');
+  assert.equal(apbExtractTone('a little less blunt, still friendly'), 'friendly');
 });
 
 test('a negation in another clause does not hide a tone word', () => {
