@@ -173,6 +173,27 @@ test('length accepts single-digit word counts', () => {
   assert.equal(apbExtractLength('A 6-word story'), '6 word');
 });
 
+test('length accepts spelled-out counts, kept as typed', () => {
+  assert.equal(apbExtractLength('write a ten-word slogan'), 'ten word');
+  assert.equal(apbExtractLength('write a two-page letter'), 'two page');
+  assert.equal(apbExtractLength('a three paragraph cover letter'), 'three paragraph');
+  assert.equal(apbExtractLength('a five minute talk'), 'five minute');
+  assert.equal(apbExtractLength('a Twelve-Slide deck'), 'twelve slide');
+  assert.equal(apbExtractLength('twenty characters for the label'), 'twenty characters');
+  assert.equal(apbExtractLength('two to three pages on composting'), 'two to three pages');
+  assert.equal(apbExtractLength('no more than ten words'), 'no more than ten words');
+  assert.equal(apbExtractLength('a one-page summary of the project'), 'one page');
+  assert.equal(apbExtractLength('three paragraphs of text'), 'three paragraphs');
+});
+
+test('a spelled-out count followed by "of the" is prose, not a length', () => {
+  assert.equal(apbExtractLength('put the offer on one page of the site'), '');
+  assert.equal(apbExtractLength('a promo that takes two minutes of your time'), '');
+  assert.equal(apbExtractLength('on one page of the site, under 300 words'), 'under 300 words');
+  assert.equal(apbExtractLength('one page of the site, then a five minute video'), 'five minute');
+  assert.equal(apbExtractLength('someone pages me often'), '');
+});
+
 test('length keeps a decimal whole instead of reading the digits after the point', () => {
   assert.equal(apbExtractLength('a 1.5 minute video script'), '1.5 minute');
   assert.equal(apbExtractLength('a speech of 3.5 minutes'), '3.5 minutes');
