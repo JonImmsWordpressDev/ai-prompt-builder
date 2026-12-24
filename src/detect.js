@@ -220,11 +220,12 @@ export function apbExtractAudience(brief) {
 }
 
 // A tone word the brief asks to avoid ("not too formal", "non-technical",
-// "avoid sounding casual") is not a tone to ask for. The negation has to sit
-// in the same clause, separated from the word only by fillers like "too".
+// "avoid sounding casual", "less formal") is not a tone to ask for. The
+// negation has to sit in the same clause, separated from the word only by
+// fillers like "too".
 const APB_TONE_NEGATION_RE = new RegExp(
   '(?:\\bnon[-\\s]?'
-  + '|\\b(?:not|never|no|avoid|avoiding|without|don[\'\u2019]?t|doesn[\'\u2019]?t|nothing)'
+  + '|\\b(?:not|never|no|less|avoid|avoiding|without|don[\'\u2019]?t|doesn[\'\u2019]?t|nothing)'
   + '(?:\\s+(?:too|overly|so|very|sound|sounding|seem|seeming|be|being|a|an|the|anything|remotely))*\\s+)$',
   'i',
 );
