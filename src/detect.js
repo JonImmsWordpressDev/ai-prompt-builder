@@ -260,25 +260,52 @@ const APB_LENGTH_QUALIFIER = '(?:\\b(no more than|not more than|no longer than|n
 
 // A number never starts right after "<digit>.", so a decimal ("1.5 minute")
 // is read whole, or (for word counts) not at all, instead of from its tail.
+// Short lengths are often spelled out ("a ten-word slogan", "two to three
+// pages"). The word is kept as typed, like a digit.
+const APB_NUMBER_WORD = '(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve'
+  + '|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)';
+const APB_WORD_RANGE = `${APB_NUMBER_WORD}(?:\\s*(?:-|\\u2013|to|and)\\s*${APB_NUMBER_WORD})?`;
+
 const APB_COUNTED_RE = new RegExp(APB_LENGTH_QUALIFIER
-  + '\\b(?<!\\d\\.)((?:\\d{1,3}(?:,\\d{3})+|\\d{1,5})(?:\\s*(?:-|\\u2013|to|and)\\s*(?:\\d{1,3}(?:,\\d{3})+|\\d{1,5}))?)'
-  + '\\s*-?\\s*(words?|characters?|chars?)\\b', 'i');
+  + '\\b(?<!\\d\\.)((?:\\d{1,3}(?:,\\d{3})+|\\d{1,5})(?:\\s*(?:-|\\u2013|to|and)\\s*(?:\\d{1,3}(?:,\\d{3})+|\\d{1,5}))?'
+  + `|${APB_WORD_RANGE})`
+  + '\\s*-?\\s*(words?|characters?|chars?)\\b', 'gi');
 
 const APB_UNITISED_RE = new RegExp(APB_LENGTH_QUALIFIER
-  + '\\b(?<!\\d\\.)(\\d{1,3}(?:\\.\\d+)?(?:\\s*(?:-|\\u2013|to|and)\\s*\\d{1,3}(?:\\.\\d+)?)?)'
-  + '\\s*-?\\s*(pages?|paragraphs?|slides?|minutes?|mins?|seconds?|secs?)\\b', 'i');
+  + '\\b(?<!\\d\\.)(\\d{1,3}(?:\\.\\d+)?(?:\\s*(?:-|\\u2013|to|and)\\s*\\d{1,3}(?:\\.\\d+)?)?'
+  + `|${APB_WORD_RANGE})`
+  + '\\s*-?\\s*(pages?|paragraphs?|slides?|minutes?|mins?|seconds?|secs?)\\b', 'gi');
+
+// "on one page of the site" or "two minutes of your time" is prose, not a
+// length: a spelled-out count followed by "of the", "of your" and so on.
+const APB_NUMBER_WORD_START_RE = new RegExp(`^${APB_NUMBER_WORD}\\b`, 'i');
+const APB_OF_PROSE_RE = /^\s+of\s+(?:the|a|an|my|our|your|his|her|their|its|this|that|these|those)\b/i;
+
+function apbFindLength(re, text) {
+  re.lastIndex = 0;
+  let match;
+  while ((match = re.exec(text))) {
+    const spelled = APB_NUMBER_WORD_START_RE.test(match[2]);
+    if (!spelled || !APB_OF_PROSE_RE.test(text.slice(match.index + match[0].length))) return match;
+  }
+  return null;
+}
 
 function apbLengthQualifier(match) {
   return match[1] ? `${match[1].toLowerCase().replace(/\s+/g, ' ')} ` : '';
 }
 
+function apbLengthNumber(match) {
+  return APB_NUMBER_WORD_START_RE.test(match[2]) ? match[2].toLowerCase() : match[2];
+}
+
 export function apbExtractLength(brief) {
   const text = String(brief == null ? '' : brief);
   // Each number may be a range as typed: "500-1000", "800 to 1,200", "500 and 800".
-  const counted = APB_COUNTED_RE.exec(text);
-  if (counted) return `${apbLengthQualifier(counted)}${counted[2]} ${counted[3].toLowerCase()}`;
-  const unitised = APB_UNITISED_RE.exec(text);
-  if (unitised) return `${apbLengthQualifier(unitised)}${unitised[2]} ${unitised[3].toLowerCase()}`;
+  const counted = apbFindLength(APB_COUNTED_RE, text);
+  if (counted) return `${apbLengthQualifier(counted)}${apbLengthNumber(counted)} ${counted[3].toLowerCase()}`;
+  const unitised = apbFindLength(APB_UNITISED_RE, text);
+  if (unitised) return `${apbLengthQualifier(unitised)}${apbLengthNumber(unitised)} ${unitised[3].toLowerCase()}`;
   const adjective = /\b(short|brief|long|in-depth|detailed)\b/i.exec(text);
   if (adjective) return adjective[1].toLowerCase();
   return '';
