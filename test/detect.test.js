@@ -399,6 +399,17 @@ test('audience rejects the thing being made and reaches a later "for"', () => {
   assert.equal(apbExtractAudience('Plan a trip for 2 weeks for my family'), 'my family');
 });
 
+test('audience rejects the platform a piece is posted on', () => {
+  assert.equal(apbExtractAudience('Write a short bio for LinkedIn'), '');
+  assert.equal(apbExtractAudience('a caption for Instagram'), '');
+  assert.equal(apbExtractAudience('a thread for Twitter'), '');
+  assert.equal(apbExtractAudience('a video script for TikTok'), '');
+  assert.equal(apbExtractAudience('a post for LinkedIn for recruiters'), 'recruiters');
+  // The head noun decides: these are people who use the platform.
+  assert.equal(apbExtractAudience('a guide for YouTube creators'), 'YouTube creators');
+  assert.equal(apbExtractAudience('tips for Instagram influencers'), 'Instagram influencers');
+});
+
 test('audience skips purposes that open on an -ing word', () => {
   assert.equal(apbExtractAudience('build an app for tracking expenses'), '');
   assert.equal(apbExtractAudience('write a guide for getting started with budgeting'), '');

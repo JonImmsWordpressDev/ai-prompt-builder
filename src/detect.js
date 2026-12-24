@@ -146,12 +146,16 @@ export const APB_AUDIENCE_STOP_WORDS = [
 // the occasion, not who it is for: "for my bakery", "for the homepage of my
 // business", "for the week". It is rejected so a later "for" can still
 // supply the real audience, or the chip still asks. People ("for my family",
-// "for our customers") are never on this list.
+// "for our customers") are never on this list. Platforms are where the
+// piece goes ("a bio for LinkedIn"), not who reads it. "X" is left out: one
+// letter is too easy to match by accident.
 export const APB_AUDIENCE_THING_WORDS = [
   'website', 'site', 'homepage', 'page', 'blog', 'newsletter', 'podcast',
   'business', 'company', 'shop', 'bakery', 'cafe', 'restaurant', 'salon',
   'app', 'store', 'brand', 'product', 'project', 'event', 'wedding', 'party',
   'day', 'week', 'weekend', 'month', 'year',
+  'linkedin', 'instagram', 'twitter', 'facebook', 'tiktok', 'youtube',
+  'threads', 'pinterest', 'reddit', 'medium', 'substack',
 ];
 
 // A capture that opens on an -ing word names a purpose, not people: "an app
