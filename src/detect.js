@@ -318,9 +318,16 @@ export function apbExtractLength(brief) {
 const APB_MONTH = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may'
   + '|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
 
+const APB_WEEKDAY = '(?:mon|tues|wednes|thurs|fri|satur|sun)day';
+const APB_CLOCK_TIME = '(?:(?:1[0-2]|0?[1-9])(?::\\d{2})?\\s?(?:am|pm)|noon|midnight)\\b';
+const APB_DAY_PART = '(?:morning|afternoon|evening)\\b';
+
 const APB_DEADLINE_RE = new RegExp(
   '\\b(?:by|before|due)\\s+('
-  + '(?:(?:next|this|coming)\\s+)?(?:mon|tues|wednes|thurs|fri|satur|sun)day'
+  + `(?:${APB_CLOCK_TIME}`
+  + `(?:\\s+(?:today|tomorrow|tonight|(?:on\\s+)?(?:(?:next|this|coming)\\s+)?${APB_WEEKDAY}))?`
+  + `|(?:this\\s+)?${APB_DAY_PART}`
+  + `|(?:(?:next|this|coming)\\s+)?${APB_WEEKDAY}`
   + '|tomorrow|today|next week|this week'
   + `|\\d{1,2}(?:st|nd|rd|th)?(?:\\s+of)?\\s+${APB_MONTH}\\b`
   + `|${APB_MONTH}\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s+\\d{4})?\\b`
@@ -330,6 +337,7 @@ const APB_DEADLINE_RE = new RegExp(
   + '|(?:the\\s+)?end of (?:the\\s+)?(?:day|week|month|year)\\b'
   + '|(?:eod|eow|cob)\\b'
   + `|the\\s+\\d{1,2}(?:st|nd|rd|th)(?:\\s+of\\s+${APB_MONTH})?\\b`
+  + `)(?:,?\\s+(?:at\\s+)?${APB_CLOCK_TIME}|\\s+${APB_DAY_PART})?`
   + ')',
   'i',
 );
