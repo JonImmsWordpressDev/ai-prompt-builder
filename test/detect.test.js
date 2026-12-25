@@ -399,6 +399,22 @@ test('audience rejects the thing being made and reaches a later "for"', () => {
   assert.equal(apbExtractAudience('Plan a trip for 2 weeks for my family'), 'my family');
 });
 
+test('audience rejects a software, course or post being made, and reaches the people after it', () => {
+  assert.equal(apbExtractAudience('a description for my WordPress plugin'), '');
+  assert.equal(apbExtractAudience("a caption for my app's launch post"), '');
+  assert.equal(apbExtractAudience('a blurb for my online course'), '');
+  assert.equal(apbExtractAudience('a script for my YouTube channel'), '');
+  assert.equal(apbExtractAudience('docs for our plugins'), '');
+  assert.equal(
+    apbExtractAudience('a description for my plugin for small business owners'),
+    'small business owners',
+  );
+  // The head noun is the last word, so these still name people.
+  assert.equal(apbExtractAudience('a flyer for theme park visitors'), 'theme park visitors');
+  assert.equal(apbExtractAudience('a newsletter for book lovers'), 'book lovers');
+  assert.equal(apbExtractAudience('a guide for course creators'), 'course creators');
+});
+
 test('audience rejects the platform a piece is posted on', () => {
   assert.equal(apbExtractAudience('Write a short bio for LinkedIn'), '');
   assert.equal(apbExtractAudience('a caption for Instagram'), '');
