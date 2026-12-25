@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   APB_KINDS, APB_KIND_LABELS, APB_KIND_TIEBREAK,
-  apbScoreKinds, apbDetectKind,
+  apbScoreKinds, apbDetectKind, apbBriefHead,
   apbExtractAudience, apbExtractTone, apbExtractLength,
   apbExtractDeadline, apbExtractSignals,
 } from '../src/detect.js';
@@ -65,6 +65,26 @@ test('applies the tie-break when two kinds score equally', () => {
   assert.equal(scores.design, 1);
   assert.equal(scores.code, 1);
   assert.equal(apbDetectKind('the logo has a bug'), 'code');
+});
+
+test('a tie goes to writing when the head names a piece of writing', () => {
+  // Issue #49: the topic used to beat the deliverable on a 1-1 tie.
+  assert.equal(apbDetectKind('a short bio for my website'), 'writing');
+  assert.equal(apbDetectKind('a tweet about our product launch'), 'writing');
+  assert.equal(apbDetectKind('an email to customers about a bug we fixed'), 'writing');
+  // The head names the code job, so the tie-break still applies.
+  assert.equal(apbDetectKind('fix the bug in my email signup form'), 'code');
+  // The head holds a word from the rival kind too: no override.
+  assert.equal(apbDetectKind('write a function to parse dates'), 'code');
+  assert.equal(apbDetectKind('draft a schedule for next week'), 'plan');
+  // Not a tie with writing: research still wins.
+  assert.equal(apbDetectKind('research moving our WordPress site to headless'), 'research');
+});
+
+test('brief head stops at the first preposition', () => {
+  assert.equal(apbBriefHead('a short bio for my website'), 'a short bio ');
+  assert.equal(apbBriefHead('a tagline'), 'a tagline');
+  assert.equal(apbBriefHead(null), '');
 });
 
 test('general never scores above zero', () => {
