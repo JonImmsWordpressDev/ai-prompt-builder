@@ -268,7 +268,7 @@ test('deadline matches month-first, abbreviated and numeric dates', () => {
   assert.equal(apbExtractDeadline('Write a blog post by March 3rd for homeowners'), 'March 3rd');
   assert.equal(apbExtractDeadline('a speech by December 12'), 'December 12');
   assert.equal(apbExtractDeadline('by Dec 12'), 'Dec 12');
-  assert.equal(apbExtractDeadline('due Sept. 3, 2027 at noon'), 'Sept. 3, 2027');
+  assert.equal(apbExtractDeadline('due Sept. 3, 2027 at noon'), 'Sept. 3, 2027 at noon');
   assert.equal(apbExtractDeadline('by 3 Dec'), '3 Dec');
   assert.equal(apbExtractDeadline('by 12/15'), '12/15');
   assert.equal(apbExtractDeadline('by 12/15/2026'), '12/15/2026');
@@ -283,6 +283,26 @@ test('deadline accepts relative phrases like "end of day" and "the 15th"', () =>
   assert.equal(apbExtractDeadline('due the 3rd of May'), 'the 3rd of May');
   assert.equal(apbExtractDeadline('Write a recap by the end of the month'), 'the end of the month');
   assert.equal(apbExtractDeadline('Plan the launch by next month'), 'next month');
+});
+
+test('deadline keeps a time of day, alone or after a day or date', () => {
+  assert.equal(apbExtractDeadline('an email to my team by 5pm'), '5pm');
+  assert.equal(apbExtractDeadline('a summary by noon tomorrow'), 'noon tomorrow');
+  assert.equal(apbExtractDeadline('a speech by 9:30am'), '9:30am');
+  assert.equal(apbExtractDeadline('notes by Friday at 3pm'), 'Friday at 3pm');
+  assert.equal(apbExtractDeadline('a speech by Friday morning'), 'Friday morning');
+  assert.equal(apbExtractDeadline('the recap by 10 AM today'), '10 AM today');
+  assert.equal(apbExtractDeadline('a reply before 5pm on Friday'), '5pm on Friday');
+  assert.equal(apbExtractDeadline('the deck by tomorrow afternoon'), 'tomorrow afternoon');
+  assert.equal(apbExtractDeadline('a status update by this evening'), 'this evening');
+  assert.equal(apbExtractDeadline('the invoice by 12/15 at midnight'), '12/15 at midnight');
+  assert.equal(apbExtractDeadline('needed by Friday at the latest'), 'Friday');
+});
+
+test('deadline ignores numbers that are not a time of day', () => {
+  assert.equal(apbExtractDeadline('a thank-you note signed by 5 people'), '');
+  assert.equal(apbExtractDeadline('by 25pm'), '');
+  assert.equal(apbExtractDeadline('by 3pmx'), '');
 });
 
 test('deadline ignores "by" phrases that are not dates', () => {
