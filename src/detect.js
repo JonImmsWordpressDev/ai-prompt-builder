@@ -153,6 +153,8 @@ export const APB_AUDIENCE_THING_WORDS = [
   'website', 'site', 'homepage', 'page', 'blog', 'newsletter', 'podcast',
   'business', 'company', 'shop', 'bakery', 'cafe', 'restaurant', 'salon',
   'app', 'store', 'brand', 'product', 'project', 'event', 'wedding', 'party',
+  'plugin', 'theme', 'extension', 'tool', 'software', 'saas', 'course', 'book',
+  'ebook', 'channel', 'post', 'video', 'launch', 'campaign', 'portfolio', 'listing',
   'day', 'week', 'weekend', 'month', 'year',
   'linkedin', 'instagram', 'twitter', 'facebook', 'tiktok', 'youtube',
   'threads', 'pinterest', 'reddit', 'medium', 'substack',
