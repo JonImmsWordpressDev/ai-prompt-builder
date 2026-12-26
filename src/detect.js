@@ -84,6 +84,16 @@ export function apbScoreKinds(brief) {
   return scores;
 }
 
+// The words before the first of these name the thing being made
+// ("a short bio" in "a short bio for my website"); the rest is its topic.
+const APB_HEAD_END = /\b(?:for|about|on|to|in|of|with)\b/i;
+
+export function apbBriefHead(brief) {
+  const text = String(brief == null ? '' : brief);
+  const end = text.search(APB_HEAD_END);
+  return end === -1 ? text : text.slice(0, end);
+}
+
 export function apbDetectKind(brief) {
   const scores = apbScoreKinds(brief);
   let best = 'general';
@@ -97,7 +107,16 @@ export function apbDetectKind(brief) {
       bestScore = scores[kind];
     }
   }
-  return bestScore === 0 ? 'general' : best;
+  if (bestScore === 0) return 'general';
+  // A tie that `writing` shares goes to `writing` when the head names a
+  // piece of writing and nothing from the other tied kinds: "a tweet about
+  // our product launch" is a tweet, while "write a function" stays code.
+  if (best !== 'writing' && scores.writing === bestScore) {
+    const head = apbScoreKinds(apbBriefHead(brief));
+    const rivals = APB_KIND_TIEBREAK.filter((k) => k !== 'writing' && scores[k] === bestScore);
+    if (head.writing > 0 && rivals.every((k) => head[k] === 0)) return 'writing';
+  }
+  return best;
 }
 
 export const APB_TONE_WORDS = [
