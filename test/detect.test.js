@@ -248,6 +248,31 @@ test('keeps a limit typed before the length', () => {
   assert.equal(apbExtractLength('under 30 seconds'), 'under 30 seconds');
 });
 
+test('length reads hours as a duration', () => {
+  assert.equal(apbExtractLength('Write a 2 hour workshop plan'), '2 hour');
+  assert.equal(apbExtractLength('Write an agenda for a 3-hour meeting'), '3 hour');
+  assert.equal(apbExtractLength('a 2 hrs session'), '2 hrs');
+  assert.equal(apbExtractLength('a 1.5 hr seminar'), '1.5 hr');
+  assert.equal(apbExtractLength('a two-hour class'), 'two hour');
+  assert.equal(apbExtractLength('a talk of no more than 2 hours'), 'no more than 2 hours');
+});
+
+test('length keeps both parts of a two-part duration', () => {
+  assert.equal(apbExtractLength('Write a 1 minute 30 second ad'), '1 minute 30 second');
+  assert.equal(apbExtractLength('a 1 hour 15 minute workshop'), '1 hour 15 minute');
+  assert.equal(apbExtractLength('a talk of 1 hour and 15 minutes'), '1 hour and 15 minutes');
+  assert.equal(apbExtractLength('a 2 min 30 sec video'), '2 min 30 sec');
+  assert.equal(apbExtractLength('a 1 hour 2.5 minute slot'), '1 hour 2.5 minute');
+  assert.equal(apbExtractLength('a 1 minute 30-second spot'), '1 minute 30 second');
+});
+
+test('a second duration part needs a smaller unit', () => {
+  assert.equal(apbExtractLength('5 minutes 10 slides'), '5 minutes');
+  assert.equal(apbExtractLength('30 seconds 2 minutes'), '30 seconds');
+  assert.equal(apbExtractLength('a 1 minute 1 minute loop'), '1 minute');
+  assert.equal(apbExtractLength('2 minutes, 30 seconds for questions'), '2 minutes');
+});
+
 test('keeps "within", "no longer than" and "not exceeding" limits', () => {
   assert.equal(apbExtractLength('write a bio, keep it within 150 words'), 'within 150 words');
   assert.equal(apbExtractLength('write a post no longer than 300 words'), 'no longer than 300 words');
