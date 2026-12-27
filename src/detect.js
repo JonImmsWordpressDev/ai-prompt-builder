@@ -208,6 +208,15 @@ function apbNamesAThing(words) {
   return apbIsThingWord(words[words.length - 1]);
 }
 
+// "in" is not a stop word, because "teens in high school" is an audience.
+// It ends the audience only when it starts a count, a format or a language:
+// "for my boss in 3 bullet points", "for my team in plain English".
+const APB_IN_FORMAT_RE = /^(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|bullets?|bullet-points?|points?|words?|paragraphs?|sentences?|steps?|lines?|plain|simple|everyday|layman['\u2019]?s|english|spanish|french|german|italian|portuguese)$/i;
+
+function apbInStartsFormat(words, i) {
+  return words[i].toLowerCase() === 'in' && APB_IN_FORMAT_RE.test(words[i + 1] || '');
+}
+
 export function apbExtractAudience(brief) {
   const text = String(brief == null ? '' : brief);
   for (const cue of APB_AUDIENCE_CUES) {
@@ -232,7 +241,8 @@ export function apbExtractAudience(brief) {
       if (apbIsPurposeGerund(first)) continue;
       if (APB_COUNT_RE.test(first) && APB_DURATION_UNIT_RE.test(words[1] || '')) continue;
       const stop = words.findIndex(
-        (word, i) => i > 0 && APB_AUDIENCE_STOP_WORDS.includes(word.toLowerCase()),
+        (word, i) => i > 0 && (APB_AUDIENCE_STOP_WORDS.includes(word.toLowerCase())
+          || apbInStartsFormat(words, i)),
       );
       const kept = stop === -1 ? words : words.slice(0, stop);
       if (apbNamesAThing(kept)) continue;
