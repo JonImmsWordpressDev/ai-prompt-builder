@@ -217,6 +217,17 @@ function apbInStartsFormat(words, i) {
   return words[i].toLowerCase() === 'in' && APB_IN_FORMAT_RE.test(words[i + 1] || '');
 }
 
+const APB_AGE_RE = /^(?:\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)$/i;
+
+// "to" usually starts the purpose ("for homeowners to read"), but it is part
+// of the audience in an age range ("kids aged 6 to 8") and inside a "who"
+// clause ("people who are new to investing").
+function apbToInsideAudience(words, i) {
+  if (words[i].toLowerCase() !== 'to') return false;
+  if (APB_AGE_RE.test(words[i - 1]) && APB_AGE_RE.test(words[i + 1] || '')) return true;
+  return words.slice(1, i).some((word) => word.toLowerCase() === 'who');
+}
+
 export function apbExtractAudience(brief) {
   const text = String(brief == null ? '' : brief);
   for (const cue of APB_AUDIENCE_CUES) {
@@ -241,12 +252,15 @@ export function apbExtractAudience(brief) {
       if (apbIsPurposeGerund(first)) continue;
       if (APB_COUNT_RE.test(first) && APB_DURATION_UNIT_RE.test(words[1] || '')) continue;
       const stop = words.findIndex(
-        (word, i) => i > 0 && (APB_AUDIENCE_STOP_WORDS.includes(word.toLowerCase())
-          || apbInStartsFormat(words, i)),
+        (word, i) => i > 0 && ((APB_AUDIENCE_STOP_WORDS.includes(word.toLowerCase())
+          && !apbToInsideAudience(words, i)) || apbInStartsFormat(words, i)),
       );
       const kept = stop === -1 ? words : words.slice(0, stop);
       if (apbNamesAThing(kept)) continue;
-      const phrase = kept.slice(0, 5).join(' ').trim();
+      // A "who" clause gets its own five words, so "people who are new to
+      // investing" is not cut back to "people who are new".
+      const who = kept.findIndex((word, i) => i > 0 && word.toLowerCase() === 'who');
+      const phrase = kept.slice(0, who === -1 ? 5 : who + 6).join(' ').trim();
       if (phrase.length < 3) continue;
       return phrase;
     }
@@ -330,6 +344,17 @@ function apbLengthQualifier(match) {
   return match[1] ? `${match[1].toLowerCase().replace(/\s+/g, ' ')} ` : '';
 }
 
+// The same limit typed after the unit ("2 minutes max", "500 words or
+// less") is kept too, as typed. Only whitespace may come between, so a
+// comma ("300 words, at least one example") ends the length.
+const APB_TRAILING_QUALIFIER_RE = /^\s+(max(?:imum)?|min(?:imum)?|at\s+most|at\s+least|tops|or\s+(?:less|fewer|under|more))\b/i;
+
+function apbTrailingQualifier(match, text) {
+  if (match[1]) return '';
+  const after = APB_TRAILING_QUALIFIER_RE.exec(text.slice(match.index + match[0].length));
+  return after ? ` ${after[1].toLowerCase().replace(/\s+/g, ' ')}` : '';
+}
+
 function apbLengthNumber(match) {
   return APB_NUMBER_WORD_START_RE.test(match[2]) ? match[2].toLowerCase() : match[2];
 }
@@ -338,9 +363,9 @@ export function apbExtractLength(brief) {
   const text = String(brief == null ? '' : brief);
   // Each number may be a range as typed: "500-1000", "800 to 1,200", "500 and 800".
   const counted = apbFindLength(APB_COUNTED_RE, text);
-  if (counted) return `${apbLengthQualifier(counted)}${apbLengthNumber(counted)} ${counted[3].toLowerCase()}`;
+  if (counted) return `${apbLengthQualifier(counted)}${apbLengthNumber(counted)} ${counted[3].toLowerCase()}${apbTrailingQualifier(counted, text)}`;
   const unitised = apbFindLength(APB_UNITISED_RE, text);
-  if (unitised) return `${apbLengthQualifier(unitised)}${apbLengthNumber(unitised)} ${unitised[3].toLowerCase()}`;
+  if (unitised) return `${apbLengthQualifier(unitised)}${apbLengthNumber(unitised)} ${unitised[3].toLowerCase()}${apbTrailingQualifier(unitised, text)}`;
   const adjective = /\b(short|brief|long|in-depth|detailed)\b/i.exec(text);
   if (adjective) return adjective[1].toLowerCase();
   return '';

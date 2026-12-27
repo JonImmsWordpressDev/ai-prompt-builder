@@ -248,6 +248,26 @@ test('keeps a limit typed before the length', () => {
   assert.equal(apbExtractLength('under 30 seconds'), 'under 30 seconds');
 });
 
+test('keeps a limit typed after the length', () => {
+  assert.equal(apbExtractLength('Write a speech for my team, 2 minutes max'), '2 minutes max');
+  assert.equal(apbExtractLength('Write a post, 500 words or less'), '500 words or less');
+  assert.equal(apbExtractLength('Write a post, 500 words at most'), '500 words at most');
+  assert.equal(apbExtractLength('Write a post, 500 words maximum'), '500 words maximum');
+  assert.equal(apbExtractLength('Write a post, 500 words or fewer'), '500 words or fewer');
+  assert.equal(apbExtractLength('a pitch, 90 seconds tops'), '90 seconds tops');
+  assert.equal(apbExtractLength('3 pages or under'), '3 pages or under');
+  assert.equal(apbExtractLength('an essay of 1,000 words minimum'), '1,000 words minimum');
+  assert.equal(apbExtractLength('an essay of 1,000 words at least'), '1,000 words at least');
+  assert.equal(apbExtractLength('an essay of 1,000 words or more'), '1,000 words or more');
+  assert.equal(apbExtractLength('a talk, 10 Minutes  Max'), '10 minutes max');
+});
+
+test('a trailing limit is not read past a comma or after a leading one', () => {
+  assert.equal(apbExtractLength('300 words, at least one example'), '300 words');
+  assert.equal(apbExtractLength('Write a speech for my team, max 2 minutes'), 'max 2 minutes');
+  assert.equal(apbExtractLength('under 500 words max'), 'under 500 words');
+});
+
 test('keeps "within", "no longer than" and "not exceeding" limits', () => {
   assert.equal(apbExtractLength('write a bio, keep it within 150 words'), 'within 150 words');
   assert.equal(apbExtractLength('write a post no longer than 300 words'), 'no longer than 300 words');
@@ -418,6 +438,22 @@ test('audience ends at "in" before a count, a format or a language', () => {
   // Any other "in" still describes the people.
   assert.equal(apbExtractAudience('Write a talk for teens in high school'), 'teens in high school');
   assert.equal(apbExtractAudience('a guide for nurses in rural clinics'), 'nurses in rural clinics');
+});
+
+test('audience keeps a "to" inside an age range or a "who" clause', () => {
+  assert.equal(apbExtractAudience('Write a story for kids aged 6 to 8'), 'kids aged 6 to 8');
+  assert.equal(apbExtractAudience('a quiz for children aged six to eight'), 'children aged six to eight');
+  assert.equal(
+    apbExtractAudience('Write an article for people who are new to investing'),
+    'people who are new to investing',
+  );
+  assert.equal(
+    apbExtractAudience('a guide for kids aged 6 to 8 about dinosaurs'),
+    'kids aged 6 to 8',
+  );
+  // Outside those, "to" still starts the purpose.
+  assert.equal(apbExtractAudience('a leaflet for homeowners to read'), 'homeowners');
+  assert.equal(apbExtractAudience('a talk for 20 people to inspire them'), '20 people');
 });
 
 test('audience skips purposes that open on "a" or "an"', () => {
