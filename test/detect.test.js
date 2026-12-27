@@ -409,6 +409,22 @@ test('audience capture stops before the topic starts', () => {
   assert.equal(apbExtractAudience('for teachers who hate marking'), 'teachers who hate marking');
 });
 
+test('audience keeps a "to" inside an age range or a "who" clause', () => {
+  assert.equal(apbExtractAudience('Write a story for kids aged 6 to 8'), 'kids aged 6 to 8');
+  assert.equal(apbExtractAudience('a quiz for children aged six to eight'), 'children aged six to eight');
+  assert.equal(
+    apbExtractAudience('Write an article for people who are new to investing'),
+    'people who are new to investing',
+  );
+  assert.equal(
+    apbExtractAudience('a guide for kids aged 6 to 8 about dinosaurs'),
+    'kids aged 6 to 8',
+  );
+  // Outside those, "to" still starts the purpose.
+  assert.equal(apbExtractAudience('a leaflet for homeowners to read'), 'homeowners');
+  assert.equal(apbExtractAudience('a talk for 20 people to inspire them'), '20 people');
+});
+
 test('audience skips purposes that open on "a" or "an"', () => {
   assert.equal(apbExtractAudience('a cover letter for a marketing job'), '');
   assert.equal(apbExtractAudience('a toast for a wedding, for the groom\'s family'), "the groom's family");

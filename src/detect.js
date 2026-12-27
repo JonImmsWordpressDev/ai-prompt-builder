@@ -208,6 +208,17 @@ function apbNamesAThing(words) {
   return apbIsThingWord(words[words.length - 1]);
 }
 
+const APB_AGE_RE = /^(?:\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)$/i;
+
+// "to" usually starts the purpose ("for homeowners to read"), but it is part
+// of the audience in an age range ("kids aged 6 to 8") and inside a "who"
+// clause ("people who are new to investing").
+function apbToInsideAudience(words, i) {
+  if (words[i].toLowerCase() !== 'to') return false;
+  if (APB_AGE_RE.test(words[i - 1]) && APB_AGE_RE.test(words[i + 1] || '')) return true;
+  return words.slice(1, i).some((word) => word.toLowerCase() === 'who');
+}
+
 export function apbExtractAudience(brief) {
   const text = String(brief == null ? '' : brief);
   for (const cue of APB_AUDIENCE_CUES) {
@@ -232,11 +243,15 @@ export function apbExtractAudience(brief) {
       if (apbIsPurposeGerund(first)) continue;
       if (APB_COUNT_RE.test(first) && APB_DURATION_UNIT_RE.test(words[1] || '')) continue;
       const stop = words.findIndex(
-        (word, i) => i > 0 && APB_AUDIENCE_STOP_WORDS.includes(word.toLowerCase()),
+        (word, i) => i > 0 && APB_AUDIENCE_STOP_WORDS.includes(word.toLowerCase())
+          && !apbToInsideAudience(words, i),
       );
       const kept = stop === -1 ? words : words.slice(0, stop);
       if (apbNamesAThing(kept)) continue;
-      const phrase = kept.slice(0, 5).join(' ').trim();
+      // A "who" clause gets its own five words, so "people who are new to
+      // investing" is not cut back to "people who are new".
+      const who = kept.findIndex((word, i) => i > 0 && word.toLowerCase() === 'who');
+      const phrase = kept.slice(0, who === -1 ? 5 : who + 6).join(' ').trim();
       if (phrase.length < 3) continue;
       return phrase;
     }
