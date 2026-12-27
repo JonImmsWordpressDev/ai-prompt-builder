@@ -331,11 +331,27 @@ function apbDurationRank(unit) {
 }
 
 function apbDurationRest(match, text) {
+  const end = match.index + match[0].length;
+  const none = { text: '', end };
   const rank = apbDurationRank(match[3]);
-  if (rank < 0) return '';
-  const part = APB_DURATION_PART_RE.exec(text.slice(match.index + match[0].length));
-  if (!part || apbDurationRank(part[3]) <= rank) return '';
-  return ` ${part[1] ? 'and ' : ''}${part[2].toLowerCase()} ${part[3].toLowerCase()}`;
+  if (rank < 0) return none;
+  const part = APB_DURATION_PART_RE.exec(text.slice(end));
+  if (!part || apbDurationRank(part[3]) <= rank) return none;
+  return {
+    text: ` ${part[1] ? 'and ' : ''}${part[2].toLowerCase()} ${part[3].toLowerCase()}`,
+    end: end + part[0].length,
+  };
+}
+
+// The same limit typed after the unit ("2 minutes max", "500 words or
+// less") is kept too, as typed. Only whitespace may come between, so a
+// comma ("300 words, at least one example") ends the length.
+const APB_TRAILING_QUALIFIER_RE = /^\s+(max(?:imum)?|min(?:imum)?|at\s+most|at\s+least|tops|or\s+(?:less|fewer|under|more))\b/i;
+
+function apbTrailingQualifier(match, text, from = match.index + match[0].length) {
+  if (match[1]) return '';
+  const after = APB_TRAILING_QUALIFIER_RE.exec(text.slice(from));
+  return after ? ` ${after[1].toLowerCase().replace(/\s+/g, ' ')}` : '';
 }
 
 function apbLengthNumber(match) {
@@ -346,9 +362,13 @@ export function apbExtractLength(brief) {
   const text = String(brief == null ? '' : brief);
   // Each number may be a range as typed: "500-1000", "800 to 1,200", "500 and 800".
   const counted = apbFindLength(APB_COUNTED_RE, text);
-  if (counted) return `${apbLengthQualifier(counted)}${apbLengthNumber(counted)} ${counted[3].toLowerCase()}`;
+  if (counted) return `${apbLengthQualifier(counted)}${apbLengthNumber(counted)} ${counted[3].toLowerCase()}${apbTrailingQualifier(counted, text)}`;
   const unitised = apbFindLength(APB_UNITISED_RE, text);
-  if (unitised) return `${apbLengthQualifier(unitised)}${apbLengthNumber(unitised)} ${unitised[3].toLowerCase()}${apbDurationRest(unitised, text)}`;
+  if (unitised) {
+    const rest = apbDurationRest(unitised, text);
+    return `${apbLengthQualifier(unitised)}${apbLengthNumber(unitised)} ${unitised[3].toLowerCase()}`
+      + `${rest.text}${apbTrailingQualifier(unitised, text, rest.end)}`;
+  }
   const adjective = /\b(short|brief|long|in-depth|detailed)\b/i.exec(text);
   if (adjective) return adjective[1].toLowerCase();
   return '';

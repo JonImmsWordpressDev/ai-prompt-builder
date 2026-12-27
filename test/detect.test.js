@@ -273,6 +273,32 @@ test('a second duration part needs a smaller unit', () => {
   assert.equal(apbExtractLength('2 minutes, 30 seconds for questions'), '2 minutes');
 });
 
+test('a limit typed after a two-part duration is kept', () => {
+  assert.equal(apbExtractLength('a 1 minute 30 second ad, tops'), '1 minute 30 second');
+  assert.equal(apbExtractLength('a speech of 1 minute 30 seconds max'), '1 minute 30 seconds max');
+  assert.equal(apbExtractLength('2 hours or less'), '2 hours or less');
+});
+
+test('keeps a limit typed after the length', () => {
+  assert.equal(apbExtractLength('Write a speech for my team, 2 minutes max'), '2 minutes max');
+  assert.equal(apbExtractLength('Write a post, 500 words or less'), '500 words or less');
+  assert.equal(apbExtractLength('Write a post, 500 words at most'), '500 words at most');
+  assert.equal(apbExtractLength('Write a post, 500 words maximum'), '500 words maximum');
+  assert.equal(apbExtractLength('Write a post, 500 words or fewer'), '500 words or fewer');
+  assert.equal(apbExtractLength('a pitch, 90 seconds tops'), '90 seconds tops');
+  assert.equal(apbExtractLength('3 pages or under'), '3 pages or under');
+  assert.equal(apbExtractLength('an essay of 1,000 words minimum'), '1,000 words minimum');
+  assert.equal(apbExtractLength('an essay of 1,000 words at least'), '1,000 words at least');
+  assert.equal(apbExtractLength('an essay of 1,000 words or more'), '1,000 words or more');
+  assert.equal(apbExtractLength('a talk, 10 Minutes  Max'), '10 minutes max');
+});
+
+test('a trailing limit is not read past a comma or after a leading one', () => {
+  assert.equal(apbExtractLength('300 words, at least one example'), '300 words');
+  assert.equal(apbExtractLength('Write a speech for my team, max 2 minutes'), 'max 2 minutes');
+  assert.equal(apbExtractLength('under 500 words max'), 'under 500 words');
+});
+
 test('keeps "within", "no longer than" and "not exceeding" limits', () => {
   assert.equal(apbExtractLength('write a bio, keep it within 150 words'), 'within 150 words');
   assert.equal(apbExtractLength('write a post no longer than 300 words'), 'no longer than 300 words');
