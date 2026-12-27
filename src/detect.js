@@ -320,6 +320,17 @@ function apbLengthQualifier(match) {
   return match[1] ? `${match[1].toLowerCase().replace(/\s+/g, ' ')} ` : '';
 }
 
+// The same limit typed after the unit ("2 minutes max", "500 words or
+// less") is kept too, as typed. Only whitespace may come between, so a
+// comma ("300 words, at least one example") ends the length.
+const APB_TRAILING_QUALIFIER_RE = /^\s+(max(?:imum)?|min(?:imum)?|at\s+most|at\s+least|tops|or\s+(?:less|fewer|under|more))\b/i;
+
+function apbTrailingQualifier(match, text) {
+  if (match[1]) return '';
+  const after = APB_TRAILING_QUALIFIER_RE.exec(text.slice(match.index + match[0].length));
+  return after ? ` ${after[1].toLowerCase().replace(/\s+/g, ' ')}` : '';
+}
+
 function apbLengthNumber(match) {
   return APB_NUMBER_WORD_START_RE.test(match[2]) ? match[2].toLowerCase() : match[2];
 }
@@ -328,9 +339,9 @@ export function apbExtractLength(brief) {
   const text = String(brief == null ? '' : brief);
   // Each number may be a range as typed: "500-1000", "800 to 1,200", "500 and 800".
   const counted = apbFindLength(APB_COUNTED_RE, text);
-  if (counted) return `${apbLengthQualifier(counted)}${apbLengthNumber(counted)} ${counted[3].toLowerCase()}`;
+  if (counted) return `${apbLengthQualifier(counted)}${apbLengthNumber(counted)} ${counted[3].toLowerCase()}${apbTrailingQualifier(counted, text)}`;
   const unitised = apbFindLength(APB_UNITISED_RE, text);
-  if (unitised) return `${apbLengthQualifier(unitised)}${apbLengthNumber(unitised)} ${unitised[3].toLowerCase()}`;
+  if (unitised) return `${apbLengthQualifier(unitised)}${apbLengthNumber(unitised)} ${unitised[3].toLowerCase()}${apbTrailingQualifier(unitised, text)}`;
   const adjective = /\b(short|brief|long|in-depth|detailed)\b/i.exec(text);
   if (adjective) return adjective[1].toLowerCase();
   return '';
