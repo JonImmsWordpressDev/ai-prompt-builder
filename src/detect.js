@@ -323,7 +323,7 @@ const APB_COUNTED_RE = new RegExp(APB_LENGTH_QUALIFIER
 const APB_UNITISED_RE = new RegExp(APB_LENGTH_QUALIFIER
   + '\\b(?<!\\d\\.)(\\d{1,3}(?:\\.\\d+)?(?:\\s*(?:-|\\u2013|to|and)\\s*\\d{1,3}(?:\\.\\d+)?)?'
   + `|${APB_WORD_RANGE})`
-  + '\\s*-?\\s*(pages?|paragraphs?|slides?|minutes?|mins?|seconds?|secs?)\\b', 'gi');
+  + '\\s*-?\\s*(pages?|paragraphs?|slides?|hours?|hrs?|minutes?|mins?|seconds?|secs?)\\b', 'gi');
 
 // "on one page of the site" or "two minutes of your time" is prose, not a
 // length: a spelled-out count followed by "of the", "of your" and so on.
@@ -344,14 +344,37 @@ function apbLengthQualifier(match) {
   return match[1] ? `${match[1].toLowerCase().replace(/\s+/g, ' ')} ` : '';
 }
 
+// A duration may go on with a smaller unit: "1 minute 30 second",
+// "1 hour and 15 minutes". The second part is written like the first.
+const APB_DURATION_RANK = [/^(?:hours?|hrs?)$/i, /^(?:minutes?|mins?)$/i, /^(?:seconds?|secs?)$/i];
+const APB_DURATION_PART_RE = new RegExp('^\\s+(and\\s+)?(\\d{1,3}(?:\\.\\d+)?|' + APB_NUMBER_WORD + ')'
+  + '\\s*-?\\s*(hours?|hrs?|minutes?|mins?|seconds?|secs?)\\b', 'i');
+
+function apbDurationRank(unit) {
+  return APB_DURATION_RANK.findIndex((re) => re.test(unit));
+}
+
+function apbDurationRest(match, text) {
+  const end = match.index + match[0].length;
+  const none = { text: '', end };
+  const rank = apbDurationRank(match[3]);
+  if (rank < 0) return none;
+  const part = APB_DURATION_PART_RE.exec(text.slice(end));
+  if (!part || apbDurationRank(part[3]) <= rank) return none;
+  return {
+    text: ` ${part[1] ? 'and ' : ''}${part[2].toLowerCase()} ${part[3].toLowerCase()}`,
+    end: end + part[0].length,
+  };
+}
+
 // The same limit typed after the unit ("2 minutes max", "500 words or
 // less") is kept too, as typed. Only whitespace may come between, so a
 // comma ("300 words, at least one example") ends the length.
 const APB_TRAILING_QUALIFIER_RE = /^\s+(max(?:imum)?|min(?:imum)?|at\s+most|at\s+least|tops|or\s+(?:less|fewer|under|more))\b/i;
 
-function apbTrailingQualifier(match, text) {
+function apbTrailingQualifier(match, text, from = match.index + match[0].length) {
   if (match[1]) return '';
-  const after = APB_TRAILING_QUALIFIER_RE.exec(text.slice(match.index + match[0].length));
+  const after = APB_TRAILING_QUALIFIER_RE.exec(text.slice(from));
   return after ? ` ${after[1].toLowerCase().replace(/\s+/g, ' ')}` : '';
 }
 
@@ -365,7 +388,11 @@ export function apbExtractLength(brief) {
   const counted = apbFindLength(APB_COUNTED_RE, text);
   if (counted) return `${apbLengthQualifier(counted)}${apbLengthNumber(counted)} ${counted[3].toLowerCase()}${apbTrailingQualifier(counted, text)}`;
   const unitised = apbFindLength(APB_UNITISED_RE, text);
-  if (unitised) return `${apbLengthQualifier(unitised)}${apbLengthNumber(unitised)} ${unitised[3].toLowerCase()}${apbTrailingQualifier(unitised, text)}`;
+  if (unitised) {
+    const rest = apbDurationRest(unitised, text);
+    return `${apbLengthQualifier(unitised)}${apbLengthNumber(unitised)} ${unitised[3].toLowerCase()}`
+      + `${rest.text}${apbTrailingQualifier(unitised, text, rest.end)}`;
+  }
   const adjective = /\b(short|brief|long|in-depth|detailed)\b/i.exec(text);
   if (adjective) return adjective[1].toLowerCase();
   return '';
