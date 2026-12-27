@@ -429,6 +429,17 @@ test('audience capture stops before the topic starts', () => {
   assert.equal(apbExtractAudience('for teachers who hate marking'), 'teachers who hate marking');
 });
 
+test('audience ends at "in" before a count, a format or a language', () => {
+  assert.equal(apbExtractAudience('Summarize this for my boss in 3 bullet points'), 'my boss');
+  assert.equal(apbExtractAudience('Write an email for my team in plain English'), 'my team');
+  assert.equal(apbExtractAudience('explain it for my parents in simple words'), 'my parents');
+  assert.equal(apbExtractAudience('a recap for the board in two paragraphs'), 'the board');
+  assert.equal(apbExtractAudience('a welcome note for new hires in Spanish'), 'new hires');
+  // Any other "in" still describes the people.
+  assert.equal(apbExtractAudience('Write a talk for teens in high school'), 'teens in high school');
+  assert.equal(apbExtractAudience('a guide for nurses in rural clinics'), 'nurses in rural clinics');
+});
+
 test('audience keeps a "to" inside an age range or a "who" clause', () => {
   assert.equal(apbExtractAudience('Write a story for kids aged 6 to 8'), 'kids aged 6 to 8');
   assert.equal(apbExtractAudience('a quiz for children aged six to eight'), 'children aged six to eight');

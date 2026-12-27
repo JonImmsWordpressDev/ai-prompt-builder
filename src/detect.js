@@ -208,6 +208,15 @@ function apbNamesAThing(words) {
   return apbIsThingWord(words[words.length - 1]);
 }
 
+// "in" is not a stop word, because "teens in high school" is an audience.
+// It ends the audience only when it starts a count, a format or a language:
+// "for my boss in 3 bullet points", "for my team in plain English".
+const APB_IN_FORMAT_RE = /^(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|bullets?|bullet-points?|points?|words?|paragraphs?|sentences?|steps?|lines?|plain|simple|everyday|layman['\u2019]?s|english|spanish|french|german|italian|portuguese)$/i;
+
+function apbInStartsFormat(words, i) {
+  return words[i].toLowerCase() === 'in' && APB_IN_FORMAT_RE.test(words[i + 1] || '');
+}
+
 const APB_AGE_RE = /^(?:\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)$/i;
 
 // "to" usually starts the purpose ("for homeowners to read"), but it is part
@@ -243,8 +252,8 @@ export function apbExtractAudience(brief) {
       if (apbIsPurposeGerund(first)) continue;
       if (APB_COUNT_RE.test(first) && APB_DURATION_UNIT_RE.test(words[1] || '')) continue;
       const stop = words.findIndex(
-        (word, i) => i > 0 && APB_AUDIENCE_STOP_WORDS.includes(word.toLowerCase())
-          && !apbToInsideAudience(words, i),
+        (word, i) => i > 0 && ((APB_AUDIENCE_STOP_WORDS.includes(word.toLowerCase())
+          && !apbToInsideAudience(words, i)) || apbInStartsFormat(words, i)),
       );
       const kept = stop === -1 ? words : words.slice(0, stop);
       if (apbNamesAThing(kept)) continue;
