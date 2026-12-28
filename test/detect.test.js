@@ -175,6 +175,19 @@ test('length keeps thousands separators and accepts a hyphen before the unit', (
   assert.equal(apbExtractLength('somewhere between 500-800 words'), '500-800 words');
 });
 
+test('length reads word and character counts written with a k, kept as typed', () => {
+  assert.equal(apbExtractLength('a 1k word blog post'), '1k word');
+  assert.equal(apbExtractLength('a 2.5k-word guide'), '2.5k word');
+  assert.equal(apbExtractLength('write 1.5k words on remote work'), '1.5k words');
+  assert.equal(apbExtractLength('a 1K word post'), '1K word');
+  assert.equal(apbExtractLength('a 12k character limit'), '12k character');
+  assert.equal(apbExtractLength('under 1k words'), 'under 1k words');
+  assert.equal(apbExtractLength('1k-2k words'), '1k-2k words');
+  assert.equal(apbExtractLength('somewhere around 1-2k words'), '1-2k words');
+  assert.equal(apbExtractLength('a 1kg bag of coffee, 300 words'), '300 words');
+  assert.equal(apbExtractLength('a 2k page manual'), '');
+});
+
 test('length keeps both ends of a range', () => {
   assert.equal(apbExtractLength('Write a 500-1000 word blog post'), '500-1000 word');
   assert.equal(apbExtractLength('Write an 800 to 1,200 word article'), '800 to 1,200 word');
