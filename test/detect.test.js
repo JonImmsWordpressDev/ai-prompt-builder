@@ -370,6 +370,25 @@ test('deadline keeps a time of day, alone or after a day or date', () => {
   assert.equal(apbExtractDeadline('needed by Friday at the latest'), 'Friday');
 });
 
+test('deadline accepts "due on", short weekday names and 24-hour times', () => {
+  assert.equal(apbExtractDeadline('plan our office move, due on Friday'), 'Friday');
+  assert.equal(apbExtractDeadline('plan the product launch, due on March 3rd'), 'March 3rd');
+  assert.equal(apbExtractDeadline('plan a team offsite by Fri'), 'Fri');
+  assert.equal(apbExtractDeadline('a launch plan by Mon 9am'), 'Mon 9am');
+  assert.equal(apbExtractDeadline('the notes by next Wed.'), 'next Wed');
+  assert.equal(apbExtractDeadline('a checklist for the server migration by 17:00'), '17:00');
+  assert.equal(apbExtractDeadline('the summary due Thurs at 17:30'), 'Thurs at 17:30');
+  assert.equal(apbExtractDeadline('a reply by 10:30 tomorrow'), '10:30 tomorrow');
+});
+
+test('deadline does not read names, sunsets or "on time" as dates', () => {
+  assert.equal(apbExtractDeadline('a thank-you note written by Monica'), '');
+  assert.equal(apbExtractDeadline('a walking tour by Sunset Boulevard'), '');
+  assert.equal(apbExtractDeadline('finish the hike before sun down'), '');
+  assert.equal(apbExtractDeadline('a reminder that rent is due on time'), '');
+  assert.equal(apbExtractDeadline('a widescreen deck in 16:9'), '');
+});
+
 test('deadline ignores numbers that are not a time of day', () => {
   assert.equal(apbExtractDeadline('a thank-you note signed by 5 people'), '');
   assert.equal(apbExtractDeadline('by 25pm'), '');
