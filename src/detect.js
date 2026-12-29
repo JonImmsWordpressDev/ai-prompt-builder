@@ -315,8 +315,12 @@ const APB_NUMBER_WORD = '(?:one|two|three|four|five|six|seven|eight|nine|ten|ele
   + '|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)';
 const APB_WORD_RANGE = `${APB_NUMBER_WORD}(?:\\s*(?:-|\\u2013|to|and)\\s*${APB_NUMBER_WORD})?`;
 
+// A word count may be written in thousands with a k ("1k", "2.5k"), kept as
+// typed. Pages and minutes have no such form, so only counts take it.
+const APB_COUNT_NUMBER = '(?:\\d{1,3}(?:\\.\\d{1,2})?k|\\d{1,3}(?:,\\d{3})+|\\d{1,5})';
+
 const APB_COUNTED_RE = new RegExp(APB_LENGTH_QUALIFIER
-  + '\\b(?<!\\d\\.)((?:\\d{1,3}(?:,\\d{3})+|\\d{1,5})(?:\\s*(?:-|\\u2013|to|and)\\s*(?:\\d{1,3}(?:,\\d{3})+|\\d{1,5}))?'
+  + `\\b(?<!\\d\\.)(${APB_COUNT_NUMBER}(?:\\s*(?:-|\\u2013|to|and)\\s*${APB_COUNT_NUMBER})?`
   + `|${APB_WORD_RANGE})`
   + '\\s*-?\\s*(words?|characters?|chars?)\\b', 'gi');
 
