@@ -405,12 +405,18 @@ export function apbExtractLength(brief) {
 const APB_MONTH = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may'
   + '|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
 
-const APB_WEEKDAY = '(?:mon|tues|wednes|thurs|fri|satur|sun)day';
-const APB_CLOCK_TIME = '(?:(?:1[0-2]|0?[1-9])(?::\\d{2})?\\s?(?:am|pm)|noon|midnight)\\b';
+// Full or short weekday names ("Friday", "Fri", "Thurs"); the short ones are
+// word-bounded so "by Monica" or "by Sunset Boulevard" is not a deadline,
+// and "before sun down" is not a Sunday.
+const APB_WEEKDAY = '(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day'
+  + '|(?:mon|tues?|wed|thu(?:rs?)?|fri|sat|sun(?!\\s+(?:up|down|sets?|rises?)\\b))\\b)';
+// 12-hour times with am/pm, or 24-hour times such as "17:00".
+const APB_CLOCK_TIME = '(?:(?:1[0-2]|0?[1-9])(?::\\d{2})?\\s?(?:am|pm)'
+  + '|(?:[01]?\\d|2[0-3]):[0-5]\\d|noon|midnight)\\b';
 const APB_DAY_PART = '(?:morning|afternoon|evening)\\b';
 
 const APB_DEADLINE_RE = new RegExp(
-  '\\b(?:by|before|due)\\s+('
+  '\\b(?:by|before|due(?:\\s+on)?)\\s+('
   + `(?:${APB_CLOCK_TIME}`
   + `(?:\\s+(?:today|tomorrow|tonight|(?:on\\s+)?(?:(?:next|this|coming)\\s+)?${APB_WEEKDAY}))?`
   + `|(?:this\\s+)?${APB_DAY_PART}`
